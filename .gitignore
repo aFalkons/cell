@@ -1,0 +1,13 @@
+# dipendenze e build
+node_modules/
+dist/
+shell/android/build/
+*.tsbuildinfo
+
+# chiave di firma di debug: resta solo sul Mac che compila (se cambia, l'APK va disinstallato)
+shell/android/debug.keystore
+
+*.log
+
+# macOS
+.DS_Store

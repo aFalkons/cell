@@ -1,0 +1,1152 @@
+/* Fondamenta comuni a tutte le schermate: token, pagina, barra di stato, righe e chip, fogli, campi,
+   pulsanti, avvisi, testata. Ordine di caricamento: base, home, screens, terminal, chat (main.tsx). */
+
+/* ---------------------------------------------------------- (inizio) */
+
+:root {
+  --bg: #07090d;
+  --bg-glow: #12324a;
+  --bg-glow-2: #2a1840;
+  --fg: #eef2f6;
+  --muted: #8b97a6;
+  --surface: rgb(255 255 255 / 0.06);
+  --surface-strong: rgb(255 255 255 / 0.12);
+  --accent: #5ec8f2;
+  --hot: #ffb14e;
+  --idle: #5c6773;
+  --danger: #ff6b6b;
+  --safe-top: 28px;
+  --safe-bottom: 16px;
+  /* scala comune: spazi, raggi, testo, area di tocco */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+  --text-xs: 12px;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 17px;
+  --text-xl: 22px;
+  --tap: 44px;
+  --line: rgb(255 255 255 / 0.08);
+  --sheet-bg: #121821;
+  --card-bg: #151920;
+  --toast-bg: #24303d;
+  --on-accent: #04131b;
+  /* derivati dall'accento: cambiano da soli col colore scelto in Aspetto (appearance.ts) */
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);
+  --accent-faint: color-mix(in srgb, var(--accent) 10%, transparent);
+  --bubble-user: color-mix(in srgb, var(--accent) 34%, #0b1a24);
+  /* forma dei bottoni tondi e tratto delle icone (Aspetto) */
+  --btn-radius: 50%;
+  --icon-stroke: 2;
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------- temi (Aspetto → Sfondo) */
+
+html[data-theme="tramonto"] {
+  --bg: #0c0809;
+  --bg-glow: #4a2216;
+  --bg-glow-2: #3d1433;
+  --sheet-bg: #1b1316;
+  --card-bg: #1d1518;
+  --toast-bg: #33252a;
+}
+
+html[data-theme="foresta"] {
+  --bg: #070b09;
+  --bg-glow: #123a2c;
+  --bg-glow-2: #2a3412;
+  --sheet-bg: #111a16;
+  --card-bg: #141c18;
+  --toast-bg: #22312a;
+}
+
+html[data-theme="grafite"] {
+  --bg: #16191e;
+  --bg-glow: transparent;
+  --bg-glow-2: transparent;
+  --surface: rgb(255 255 255 / 0.07);
+  --surface-strong: rgb(255 255 255 / 0.13);
+  --sheet-bg: #1f232a;
+  --card-bg: #20242b;
+  --toast-bg: #2d333c;
+}
+
+html[data-theme="notte"] {
+  --bg: #000;
+  --bg-glow: transparent;
+  --bg-glow-2: transparent;
+  --surface: rgb(255 255 255 / 0.08);
+  --surface-strong: rgb(255 255 255 / 0.14);
+  --sheet-bg: #0e1013;
+  --card-bg: #101215;
+  --toast-bg: #1f2329;
+}
+
+html[data-shape="squircle"] {
+  --btn-radius: 30%;
+}
+
+/* Animazioni spente (Aspetto): niente transizioni né movimenti, il resto uguale */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(120% 60% at 20% 0%, var(--bg-glow) 0%, transparent 60%),
+    radial-gradient(90% 50% at 100% 100%, var(--bg-glow-2) 0%, transparent 55%),
+    var(--bg);
+  color: var(--fg);
+  font-family: system-ui, Roboto, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 16px calc(var(--safe-bottom) + 8px);
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+/* ---------------------------------------------------------- barra di stato */
+
+/* Il centro resta libero per il foro della fotocamera */
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: max(var(--safe-top), 28px);
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.battery {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bolt {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.cell-icon {
+  width: 22px;
+  height: 11px;
+  border: 1.5px solid var(--fg);
+  border-radius: 3px;
+  padding: 1px;
+  display: inline-flex;
+}
+
+.cell-icon span {
+  background: var(--fg);
+  border-radius: 1px;
+}
+
+/* ---------------------------------------------------------- lista sessioni */
+
+/* Colori di stato dell'app ufficiale: rosso permesso/errore, rosa domanda, ambra al lavoro,
+   blu finito/ti aspetta, grigio lavoro in background */
+
+.ind-approval,
+.ind-failed {
+  --ind: var(--danger);
+}
+
+.ind-question {
+  --ind: #ff7eb6;
+}
+
+.ind-working {
+  --ind: var(--hot);
+}
+
+.ind-attention {
+  --ind: var(--accent);
+}
+
+.ind-background {
+  --ind: #8b97a6;
+}
+
+.ind-none {
+  --ind: transparent;
+}
+
+.banner {
+  margin: 6px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgb(255 107 107 / 0.12);
+  color: #ffd2d2;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border-radius: 16px;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 6px;
+  flex-shrink: 0;
+}
+
+.chip {
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chip.on {
+  background: var(--surface-strong);
+  color: var(--fg);
+}
+
+.group {
+  margin-bottom: 4px;
+}
+
+.group-name {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ind, transparent);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.ind-working > .dot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgb(255 177 78 / 0.22);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: left;
+  transition: transform 120ms ease-out, background-color 120ms;
+  touch-action: pan-y;
+}
+
+.row:active {
+  transform: scale(0.985);
+  background: var(--surface-strong);
+}
+
+.row.dim {
+  opacity: 0.5;
+}
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.row-title {
+  font-size: 15px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pin {
+  color: var(--accent);
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.row-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-meta em {
+  font-style: normal;
+  color: var(--ind, var(--fg));
+}
+
+.ind-none .row-meta em,
+.ind-background .row-meta em {
+  color: var(--fg);
+}
+
+.row-time {
+  font-size: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  margin-top: 40px;
+}
+
+/* ---------------------------------------------------------- pagina del progetto */
+
+.empty.small {
+  margin-top: var(--space-3);
+  font-size: var(--text-s);
+}
+
+/* ---------------------------------------------------------- modifiche: lettere di stato */
+
+/* ---------------------------------------------------------- fogli, campi, pulsanti, avvisi */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 27;
+  animation: fade 160ms ease-out;
+}
+/* aperto da un widget: sopra la Plancia (29), come l'editor dei tasti */
+.sheet-backdrop.out {
+  z-index: 30;
+}
+
+.sheet {
+  width: 100%;
+  max-height: 85%;
+  overflow-y: auto;
+  padding: 8px 16px calc(var(--safe-bottom) + 16px);
+  border-radius: 24px 24px 0 0;
+  background: var(--sheet-bg);
+  animation: rise 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(40%);
+    opacity: 0.4;
+  }
+}
+
+/* Zona da trascinare per chiudere (Sheet in ui.tsx): il browser non deve usarla per scorrere */
+.sheet-grab,
+.sheet-title,
+.sheet-subtitle {
+  touch-action: none;
+}
+
+.sheet-grab {
+  margin: -8px -16px 0;
+  padding: 12px 16px 4px;
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 2px;
+  background: var(--surface-strong);
+}
+
+.sheet-title {
+  font-size: 17px;
+  font-weight: 600;
+  padding: 0 4px 4px;
+}
+
+.sheet-subtitle,
+.sheet-detail {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+  padding: 0 4px 8px;
+  margin: 0;
+}
+
+.sheet-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 12px 4px 8px;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.sheet-actions button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: 12px 16px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  text-align: left;
+  font-size: 15.5px;
+}
+
+.sheet-actions button .icon {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.sheet-actions .danger .icon {
+  color: var(--danger);
+}
+
+.action-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.action-text small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.sheet-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+
+.sheet-tiles {
+  display: grid;
+  gap: var(--space-2);
+  padding: 6px 0 4px;
+}
+
+.sheet-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 72px;
+  border-radius: var(--radius-m);
+  background: var(--surface-strong);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.sheet-tile:active {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.sheet-tile:disabled {
+  opacity: 0.4;
+}
+
+.agent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+  padding-top: 2px;
+}
+
+.agent-grid button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: var(--text-m);
+  text-align: left;
+}
+
+/* il segno dell'agente col suo colore (agents.tsx, board.css .ag-*); Terminale e Coordinatore neutri */
+.agent-grid .agent-face {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+.agent-grid .agent-face:not(.bd-mark) {
+  background: var(--surface-strong);
+}
+.agent-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.agent-who small,
+.agent-missing small {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--muted);
+}
+.agent-missing {
+  opacity: 0.7;
+}
+.agent-missing small {
+  margin-left: 6px;
+}
+
+.agent-grid button:disabled {
+  opacity: 0.4;
+}
+
+.sheet-actions button:active {
+  background: var(--surface-strong);
+}
+
+.sheet-actions .danger {
+  color: var(--danger);
+}
+
+.sheet-actions button:disabled {
+  opacity: 0.4;
+}
+
+.sheet-row {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.sheet-row .btn {
+  flex: 1;
+}
+
+.sheet-list {
+  padding-top: 10px;
+}
+
+.field {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  border-radius: 14px;
+  padding: 13px 16px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 15.5px;
+  margin-top: 6px;
+}
+
+.btn {
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: var(--surface-strong);
+  font-weight: 600;
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.danger {
+  background: var(--danger);
+  color: #1d0505;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.toasts {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--safe-bottom) + 92px); /* sopra il composer */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.toast {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--toast-bg);
+  font-size: 14px;
+  animation: rise 200ms ease-out;
+}
+
+.toast.error {
+  background: #4a1d1d;
+  color: #ffd2d2;
+}
+
+/* ---------------------------------------------------------- sessione */
+
+.session-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 12px;
+  flex-shrink: 0;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--btn-radius);
+  background: var(--surface);
+  font-size: 26px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.back:active {
+  background: var(--surface-strong);
+}
+
+.session-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.session-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.composer textarea,
+.search {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  border-radius: 16px;
+  padding: 13px 16px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+}
+
+.composer textarea:focus,
+.search:focus {
+  background: var(--surface-strong);
+}
+
+.composer textarea::placeholder,
+.search::placeholder {
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------- chat */
+
+.session-head-body {
+  min-width: 0;
+}
+
+.session-head-body .session-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.15);
+  border-top-color: var(--hot);
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.shell {
+  position: relative;
+}
+
+/* ---------------------------------------------------------- terminale */
+
+.session-head-body {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------- progetto: file, modifiche, anteprima */
+
+.icon-btn.small {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--btn-radius);
+  color: var(--fg);
+}
+
+.icon-btn:active {
+  background: var(--surface-strong);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+}
+
+/* Dopo .small e :active, che hanno lo stesso peso: altrimenti l'icona torna bianca sull'accento chiaro */
+.icon-btn.accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.icon-btn.accent:active {
+  background: color-mix(in srgb, var(--accent) 78%, black);
+}
+
+.badge {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-strong);
+  color: var(--fg);
+}
+
+.group-name.pad {
+  display: block;
+  padding: 14px 6px 6px;
+}
+
+/* ---------------------------------------------------------- trova prompt, aggiungi progetto */
+
+.chip.select {
+  appearance: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  max-width: 180px;
+  text-overflow: ellipsis;
+}
+
+.chips.wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.btn.more {
+  margin: 8px auto 0;
+  display: block;
+}
+
+.field.mono {
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* La ricerca fuori dalla toolbar (File, Trova) sta in una colonna: lì flex:1 la allungava in altezza */
+
+.shell > .search {
+  flex: none;
+  margin-bottom: 8px;
+}
+
+/* ---------------------------------------------------------- segnaposto di caricamento (ui.tsx Skeleton) */
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.skel {
+  height: 62px;
+  border-radius: var(--radius-m);
+  background: linear-gradient(90deg, var(--surface) 0%, rgb(255 255 255 / 0.1) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton.file .skel {
+  height: 44px;
+  border-radius: 12px;
+}
+
+.skeleton.line {
+  gap: 9px;
+  padding: 10px 4px;
+}
+
+.skeleton.line .skel {
+  height: 11px;
+  border-radius: 4px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------- cambio di schermata (App.tsx animate) */
+
+/* La barra di stato resta ferma; il resto della pagina entra da destra (avanti) o da sinistra (indietro). */
+.status {
+  view-transition-name: status;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+html[data-nav="forward"]::view-transition-new(root) {
+  animation-name: screen-in-right;
+}
+
+html[data-nav="back"]::view-transition-new(root) {
+  animation-name: screen-in-left;
+}
+
+html[data-nav]::view-transition-old(root) {
+  animation-name: screen-out;
+  animation-duration: 140ms;
+}
+
+@keyframes screen-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes screen-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes screen-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------- icone (icons.tsx) */
+
+.icon {
+  stroke-width: var(--icon-stroke);
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------- barra di stato: collegamento col Mac */
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mac {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.mac-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6fd08c;
+}
+
+.mac-off .mac-dot {
+  background: var(--danger);
+  animation: pulse-off 1.4s ease-in-out infinite;
+}
+
+.mac-off {
+  color: #ffc4c4;
+}
+
+.mac-wait .mac-dot {
+  background: var(--muted);
+}
+
+@keyframes pulse-off {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------------------------------------------------------- riga sessione: stato a destra */
+
+.row-state {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ind, var(--fg));
+  background: color-mix(in srgb, var(--ind, var(--fg)) 16%, transparent);
+}
+
+.row-time.working {
+  color: var(--hot);
+}
+
+/* ---------------------------------------------------------- coordinatori e worker (SessionList) */
+
+.crown {
+  color: var(--hot);
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.threads-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: -2px 0 6px 18px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  text-align: left;
+}
+
+.threads-toggle > span:first-of-type {
+  flex: 1;
+}
+
+.threads-toggle:active {
+  background: var(--surface);
+}
+
+.threads-toggle .dot {
+  width: 7px;
+  height: 7px;
+}
+
+.row.nested {
+  width: calc(100% - 18px);
+  margin-left: 18px;
+  position: relative;
+}
+
+/* filo che lega il worker al coordinatore */
+.row.nested::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: -6px;
+  bottom: 50%;
+  width: 8px;
+  border-left: 1.5px solid var(--line);
+  border-bottom: 1.5px solid var(--line);
+  border-bottom-left-radius: 6px;
+}
+
+/* ---------------------------------------------------------- errore che ha fermato una schermata (Crash.tsx) */
+
+.crash {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 40px auto;
+  max-width: 520px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+}
+.crash.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  max-width: none;
+  margin: 0;
+  justify-content: center;
+  padding: 32px max(24px, calc((100% - 520px) / 2));
+  border-radius: 0;
+  background: var(--bg);
+}
+.crash b {
+  font-size: 18px;
+}
+.crash span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.crash code {
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-strong);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.crash-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Cosa manca per dettare (VoiceHelp.tsx) */
+.vh {
+  display: grid;
+  gap: 18px;
+  padding: 4px 4px 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.vh section {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.vh p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.vh a {
+  color: var(--accent);
+}
+
+.vh pre {
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.3);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vh-small {
+  font-size: 12.5px;
+}

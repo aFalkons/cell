@@ -1,0 +1,715 @@
+/* Widget del Mac (src/desk/w/mac.tsx), volume (widgets.tsx), appunti e dettatura (clip.tsx), Mac e quote (Home.tsx).
+   Si adattano alla misura della card con le container query di .wd-host. Le misure vere: iPad 1×1 ≈ 155×165, 2×1
+   ≈ 325×165, 2×2 ≈ 325×340; telefono 1×1 ≈ 120×100, 2×1 ≈ 250×100 (66 con la barra in basso), 2×2 ≈ 250×210.
+   Quindi "min-height: 150px" vuol dire una riga sull'iPad o due sul telefono, "min-height: 200px" due righe. */
+
+/* In sviluppo questo foglio arriva prima di desk.css: dove la regola di là ha la stessa forza, qui se ne usa una più
+   forte (.gl-block.gl-mac invece di .gl-mac). */
+
+/* quello che c'è solo dove c'è posto: in Home mai */
+.gl-block .gl-extra {
+  display: none;
+}
+
+/* ---------------------------------------------------------- Mac, quote, disco */
+
+@container (min-height: 150px) {
+  .wd-host .gl-block.gl-mac {
+    gap: 12px;
+    padding: 0 18px;
+  }
+  .wd-host .gl-block.gl-mac .gl-row {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .wd-host .gl-block.gl-mac .gl-extra {
+    display: flex;
+  }
+  .wd-host .gl-block.gl-mac .gl-k {
+    width: 42px;
+  }
+  .wd-host .gl-block.gl-mac .gl-v {
+    min-width: 66px;
+  }
+  .wd-host .gl-block.gl-mac .gl-bar {
+    height: 8px;
+    border-radius: 4px;
+  }
+  .wd-host .gl-block.gl-quota {
+    padding: 0 12px;
+  }
+  .wd-host .gl-block.gl-quota .gl-extra {
+    display: flex;
+  }
+  .wd-host .gl-block.gl-quota .gl-ring {
+    width: 64px;
+    height: 64px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit {
+    gap: 14px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit-text b {
+    font-size: 16px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit-text small {
+    font-size: 13px;
+  }
+  .wd-host .wm-disk {
+    gap: 18px;
+  }
+  .wd-host .wm-disk .gl-bar {
+    height: 10px;
+    border-radius: 5px;
+  }
+  .wd-host .wm-disk-k b {
+    font-size: 15px;
+  }
+  .wd-host .wm-disk-k small {
+    font-size: 12px;
+  }
+}
+@container (min-height: 200px) {
+  .wd-host .gl-block.gl-mac {
+    gap: 20px;
+  }
+  .wd-host .gl-block.gl-mac .gl-row {
+    font-size: 15px;
+  }
+  .wd-host .gl-block.gl-mac .gl-bar {
+    height: 10px;
+    border-radius: 5px;
+  }
+  /* le quote una sotto l'altra, gli anelli in colonna */
+  .wd-host .gl-block.gl-quota {
+    align-items: stretch;
+    justify-content: space-evenly;
+    gap: 6px;
+    padding: 12px 22px;
+  }
+  /* disco: percentuale grande accanto al nome, i numeri sotto */
+  .wd-host .wm-disk {
+    gap: 30px;
+  }
+  .wd-host .wm-disk-k {
+    flex-wrap: wrap;
+  }
+  .wd-host .wm-disk-k b {
+    font-size: 17px;
+  }
+  .wd-host .wm-disk-k em {
+    display: block;
+    order: 1;
+  }
+  .wd-host .wm-disk-k small {
+    order: 2;
+    width: 100%;
+    font-size: 13px;
+  }
+  .wd-host .wm-disk-row {
+    gap: 8px;
+  }
+  .wd-host .wm-disk .gl-bar {
+    height: 12px;
+    border-radius: 6px;
+  }
+}
+/* telefono 2×2: tre quote in 210 px */
+@container (min-height: 200px) and (max-height: 260px) {
+  .wd-host .gl-block.gl-quota .gl-ring {
+    width: 50px;
+    height: 50px;
+  }
+  .wd-host .gl-block.gl-mac {
+    gap: 16px;
+  }
+}
+/* una riga dell'iPad: le quote affiancate, col testo sotto l'anello */
+@container (min-height: 150px) and (max-height: 199px) {
+  .wd-host .gl-block.gl-quota {
+    justify-content: space-evenly;
+    gap: 4px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+}
+@container (min-height: 150px) and (max-height: 199px) and (max-width: 420px) {
+  .wd-host .gl-block.gl-quota .gl-limit-text b {
+    font-size: 14px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit-text small {
+    font-size: 12px;
+  }
+}
+/* telefono con la barra in basso: 2×1 alto 71 px, 2×2 largo 256 */
+@container (max-height: 80px) {
+  .wd-host .wm-disk {
+    gap: 8px;
+    padding-block: 6px;
+  }
+  .wd-host .wm-disk-row {
+    gap: 3px;
+  }
+  .wd-host .wm-disk-k b,
+  .wd-host .wm-disk-k small {
+    line-height: 1.2;
+  }
+  .wd-host .wm-bright {
+    gap: 2px;
+    padding-block: 6px;
+  }
+  .wd-host .wm-bright input[type="range"] {
+    height: 28px;
+  }
+}
+@container (max-height: 80px) and (max-width: 300px) {
+  .wd-host .gl-block.gl-quota {
+    gap: 3px;
+  }
+  .wd-host .gl-block.gl-quota .gl-ring {
+    width: 28px;
+    height: 28px;
+  }
+}
+@container (min-height: 131px) and (max-height: 199px) and (max-width: 300px) {
+  .wd-host .gl-block.gl-quota {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 16px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit {
+    flex-direction: row;
+    gap: 12px;
+    text-align: left;
+  }
+  .wd-host .gl-block.gl-quota .gl-ring {
+    width: 38px;
+    height: 38px;
+  }
+}
+/* 2×2 dell'iPad */
+@container (min-height: 300px) {
+  .wd-host .gl-block.gl-mac {
+    gap: 32px;
+    padding: 0 22px;
+  }
+  .wd-host .gl-block.gl-mac .gl-row {
+    font-size: 17px;
+  }
+  .wd-host .gl-block.gl-mac .gl-k {
+    width: 50px;
+  }
+  .wd-host .gl-block.gl-mac .gl-v {
+    min-width: 78px;
+  }
+  .wd-host .gl-block.gl-mac .gl-bar {
+    height: 12px;
+    border-radius: 6px;
+  }
+  .wd-host .gl-block.gl-quota .gl-ring {
+    width: 80px;
+    height: 80px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit {
+    gap: 20px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit-text b {
+    font-size: 18px;
+  }
+  .wd-host .gl-block.gl-quota .gl-limit-text small {
+    font-size: 14px;
+  }
+}
+.wm-disk-k em {
+  display: none;
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------- anello e grafico */
+
+button.wm-gauge,
+button.wm-chart {
+  width: 100%;
+  height: 100%;
+}
+/* .gl-ring text (desk.css) è per gli anelli piccoli delle quote: qui numero e nome hanno la loro misura */
+.wd-host .wm-gauge .gl-ring circle {
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.wd-host .wm-gauge .gl-ring .wm-gauge-n {
+  font-size: 21px;
+  font-weight: 700;
+}
+.wd-host .wm-gauge .gl-ring .wm-gauge-l {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.wm-chart-foot {
+  display: none;
+  gap: 4px 14px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.wm-chart-span {
+  margin-left: auto;
+}
+.wm-avg {
+  stroke: color-mix(in srgb, var(--fg) 26%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+}
+@container (min-height: 150px) {
+  .wd-host .wm-chart-head b {
+    font-size: 24px;
+  }
+  .wd-host .wm-title {
+    font-size: 12px;
+  }
+}
+@container (min-height: 200px) {
+  .wd-host .wm-chart {
+    gap: 8px;
+  }
+  .wd-host .wm-chart-foot {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------------------------------------------------------- comando */
+
+.wd-host .wm-cmd {
+  cursor: pointer;
+}
+.wd-host .wm-cmd:active {
+  background-color: var(--surface-strong);
+}
+/* grande quanto ci sta: conta la riga più lunga e quante righe sono (--cols e --rows da CommandOutput) */
+.wd-host .wm-out {
+  --min: 11px;
+  display: block;
+  font-size: clamp(var(--min), min((100cqw - 30px) / (var(--cols, 40) * 0.62), (100cqh - 66px) / (var(--rows, 8) * 1.45)), 18px);
+  line-height: 1.45;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+@container (min-height: 150px) {
+  .wd-host .wm-out {
+    --min: 12px;
+  }
+  .wd-host .wm-foot {
+    font-size: 11px;
+  }
+}
+
+/* ---------------------------------------------------------- processi */
+
+.wd-host .wm-procs-by {
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 34px;
+  margin: -6px 0 -2px;
+}
+.wm-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.wm-seg i {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--muted);
+}
+.wm-seg i.on {
+  background: var(--surface-strong);
+  color: var(--fg);
+}
+.wd-host .wm-procs .wm-proc-list {
+  flex: 1;
+  overscroll-behavior: auto;
+  overscroll-behavior-y: contain;
+}
+.wd-host .wm-procs .wm-proc {
+  flex-shrink: 0;
+  min-height: 38px;
+  font-size: 13px;
+}
+.wd-host .wm-procs .wm-kill {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+/* il dito prende tutta l'altezza della riga */
+.wd-host .wm-procs .wm-kill::after {
+  content: "";
+  position: absolute;
+  inset: -3px -6px;
+}
+.wd-host .wm-procs .wm-kill.armed {
+  width: auto;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 650;
+}
+/* i processi che non puoi chiudere tengono il posto: i numeri restano in colonna */
+.wm-kill-none {
+  flex-shrink: 0;
+  width: 32px;
+}
+
+/* ---------------------------------------------------------- volume e luminosità */
+
+.wd-host .wd-mics {
+  align-content: flex-start;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.wd-host .wd-mics .chip {
+  flex-shrink: 0;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 0 13px;
+}
+.wd-host .wd-mics .chip .icon {
+  flex-shrink: 0;
+}
+.wd-host .wd-mics .chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* quello in uso si riconosce a colpo d'occhio */
+.wd-host .wd-mics .chip.on {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+/* riquadro basso (una riga sul telefono): una fila sola, da scorrere di lato */
+@container (max-height: 130px) {
+  .wd-host .wd-volume {
+    gap: 5px;
+    padding-block: 8px;
+  }
+  .wd-host .wd-mics {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .wd-host .wd-mics::-webkit-scrollbar {
+    display: none;
+  }
+  .wd-host .wd-mics .chip {
+    max-width: 220px;
+  }
+}
+/* 66 px (telefono con la barra in basso): solo il cursore */
+@container (max-height: 80px) {
+  .wd-host .wd-mics {
+    display: none;
+  }
+}
+@container (min-height: 150px) {
+  .wd-host .wm-bright {
+    gap: 16px;
+  }
+  .wd-host .wm-bright input[type="range"] {
+    height: 40px;
+  }
+}
+
+/* ---------------------------------------------------------- tutte le app */
+
+.wd-host .wm-apps-grid {
+  flex: 1;
+  align-content: start;
+  overscroll-behavior: auto;
+  overscroll-behavior-y: contain;
+}
+.wm-app-ic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  transition: transform 160ms ease;
+}
+.wm-app-ic i {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-strong);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 650;
+  color: var(--muted);
+}
+.wd-host .wm-app img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.wm-app-ic:not(.ok) img {
+  opacity: 0;
+}
+.wd-host .wm-app.opening,
+.wd-host .wm-app.opened {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+  font-weight: 650;
+}
+.wm-app.opening .wm-app-ic {
+  animation: wm-open 620ms ease-in-out infinite alternate;
+}
+@keyframes wm-open {
+  to {
+    transform: scale(0.84);
+  }
+}
+@container (min-height: 300px) {
+  .wd-host .wm-apps-grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 4px;
+  }
+  .wd-host .wm-app {
+    font-size: 11px;
+  }
+  .wd-host .wm-app-ic {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* ---------------------------------------------------------- in onda */
+
+@container (max-width: 210px) {
+  .wd-host .wm-onair {
+    padding-inline: 8px;
+  }
+  .wd-host .wm-onair b {
+    font-size: min(22cqh, 17cqw);
+    letter-spacing: 0.04em;
+  }
+  .wd-host .wm-onair small {
+    display: -webkit-box;
+    line-height: 1.3;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+@container (min-height: 150px) and (min-width: 300px) {
+  .wd-host .wm-onair small {
+    font-size: 13px;
+  }
+}
+/* 66 px: resta la scritta */
+@container (max-height: 80px) {
+  .wd-host .wm-onair small {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------- testi */
+
+.wd-host .wm-ly {
+  --ly: 15px;
+  padding-block: 0;
+}
+@container (min-height: 150px) and (min-width: 300px) {
+  .wd-host .wm-ly {
+    --ly: 19px;
+  }
+}
+@container (min-height: 300px) and (min-width: 460px) {
+  .wd-host .wm-ly {
+    --ly: 25px;
+  }
+}
+@container (min-height: 300px) and (min-width: 900px) {
+  .wd-host .wm-ly {
+    --ly: 31px;
+  }
+}
+.wm-ly-list {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  /* la prima e l'ultima riga arrivano al centro */
+  padding-block: 42cqh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.wm-ly-list::-webkit-scrollbar {
+  display: none;
+}
+/* tutte della stessa misura: passando da una all'altra niente si sposta */
+.wm-ly-row {
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: 0.28em 0;
+  font-size: var(--ly);
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--fg) 36%, transparent);
+  transition: color 260ms ease;
+}
+.wm-ly-row.past {
+  color: color-mix(in srgb, var(--fg) 22%, transparent);
+}
+.wm-ly-row.now {
+  color: var(--fg);
+}
+.wm-ly-plain {
+  flex: 1;
+  min-height: 0;
+  padding-block: 14px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  font-size: calc(var(--ly) * 0.82);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* ---------------------------------------------------------- appunti e dettatura */
+
+.wcl-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.wcl-body::-webkit-scrollbar {
+  display: none;
+}
+.wd-host .wcl-body > * {
+  flex-shrink: 0;
+}
+.wd-host .wcl-clip {
+  justify-content: flex-start;
+}
+.wd-host .wcl-clip .ke-switch {
+  min-height: 34px;
+}
+.wd-host .wcl-clip .chip {
+  min-height: 34px;
+  background: var(--surface-strong);
+}
+.wd-host .wcl-clip .dk-card-head {
+  min-width: 0;
+}
+.wd-host .wcl-clip .dk-card-more {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (max-height: 130px) {
+  .wd-host .wcl-clip {
+    padding-block: 8px;
+  }
+  .wd-host .wcl-clip .ke-switch,
+  .wd-host .wcl-clip .chip {
+    min-height: 32px;
+  }
+}
+/* 2×1 del telefono: senza testata, tre righe giuste in 107 px */
+@container (max-width: 300px) and (max-height: 130px) {
+  .wd-host .wcl-clip.wcl-clip {
+    gap: 2px;
+    padding-block: 6px;
+  }
+  .wd-host .wcl-clip .wcl-row.wcl-row {
+    row-gap: 2px;
+  }
+  .wd-host .wcl-clip.wcl-clip .ke-switch,
+  .wd-host .wcl-clip.wcl-clip .chip {
+    min-height: 30px;
+  }
+}
+@container (max-height: 199px) {
+  .wd-host .wcl-clip {
+    gap: 4px;
+  }
+  .wd-host .wcl-row {
+    gap: 4px 14px;
+  }
+}
+@container (min-height: 200px) {
+  .wd-host .wcl-row {
+    gap: 10px 20px;
+  }
+  .wd-host .wcl-clip .ke-switch {
+    font-size: 14px;
+  }
+}
+/* stretto: microfono sopra e nome sotto; la frase lunga non ci sta */
+@container (max-width: 210px) {
+  .wd-host .wcl-dict {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .wd-host .wcl-dict-text small {
+    display: none;
+  }
+}
+@container (max-width: 210px) and (min-height: 140px) {
+  .wd-host .wcl-dict-text {
+    display: flex;
+    text-align: center;
+  }
+}
+@container (min-height: 150px) and (min-width: 300px) {
+  .wd-host .wcl-dict {
+    gap: 18px;
+    padding-inline: 20px;
+  }
+  .wd-host .wcl-mic {
+    width: 76px;
+  }
+  .wd-host .wcl-dict-text b {
+    font-size: 17px;
+  }
+  .wd-host .wcl-dict-text small {
+    font-size: 13px;
+    -webkit-line-clamp: 4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-app.opening .wm-app-ic {
+    animation: none;
+  }
+}

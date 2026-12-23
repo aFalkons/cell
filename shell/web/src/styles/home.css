@@ -1,0 +1,732 @@
+/* La home: ricerca, filtri, bottoncini, testate dei progetti (screens/Sessions.tsx). */
+
+/* ---------------------------------------------------------- lista sessioni */
+
+/* ---------------------------------------------------------- home: ricerca, filtri, testate dei progetti */
+
+.home-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  flex-shrink: 0;
+}
+
+.home-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+/* i bottoncini per tutto il resto: sul telefono una riga sotto i filtri, divisa in parti uguali; dove c'è larghezza
+   (iPad) stanno accanto ai filtri */
+.home-bar {
+  flex-shrink: 0;
+}
+.home-tools {
+  display: flex;
+  gap: 6px;
+  padding-bottom: var(--space-3);
+}
+.home-tool {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 11px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--fg) 78%, transparent);
+}
+.home-tool:active {
+  background: var(--surface-strong);
+}
+.home-tool-icon {
+  position: relative;
+  display: grid;
+  color: var(--fg);
+}
+/* quanti server sono accesi */
+.home-tool-icon b {
+  position: absolute;
+  top: -6px;
+  left: calc(100% - 5px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  color: var(--on-accent);
+}
+html:not([data-ff^="phone"]) .home-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+html:not([data-ff^="phone"]) :is(.home-filters, .home-tools) {
+  padding-bottom: 0;
+}
+html:not([data-ff^="phone"]) .home-tool {
+  flex: none;
+  flex-direction: row;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font-size: 13px;
+}
+html:not([data-ff^="phone"]) .home-tool-icon:has(b) {
+  margin-right: 8px;
+}
+
+.chip.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  flex-shrink: 0;
+}
+
+.chip.count b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.chip.count.hot b {
+  color: var(--hot);
+}
+
+.chip.count.info b,
+.chip.count.work b {
+  color: var(--accent);
+}
+
+.banner.quiet {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.home-list {
+  padding-bottom: calc(var(--safe-bottom) + 24px);
+}
+
+.project-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: var(--space-3) 0 6px;
+}
+
+.project-fold,
+.project-add {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--btn-radius);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.project-add {
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.project-fold:active,
+.project-add:active,
+.project-main:active {
+  background: var(--surface);
+}
+
+.project-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: var(--tap);
+  justify-content: center;
+  padding: 4px 6px;
+  border-radius: var(--radius-s);
+  text-align: left;
+  touch-action: pan-y;
+}
+
+.project-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.project-name {
+  font-size: var(--text-l);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-count {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.project-sub {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.project-sub > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-sub .dirty {
+  color: #e8c48a;
+}
+
+.project-sub .ports {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.other-project {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--muted);
+  text-align: left;
+}
+
+.other-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--fg);
+  font-size: var(--text-m);
+}
+
+/* Sessioni chiuse, in fondo alla lista: una voce di servizio, più quieta dei progetti */
+.closed-link {
+  margin-top: var(--space-3);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.closed-link .other-body {
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------- densità compatta (Aspetto) */
+
+html[data-density="compact"] .row {
+  padding: 9px 12px;
+  margin-bottom: 4px;
+  border-radius: 13px;
+}
+
+html[data-density="compact"] .row-title {
+  font-size: 14.5px;
+}
+
+html[data-density="compact"] .row-meta {
+  font-size: 12px;
+}
+
+html[data-density="compact"] .project-head {
+  margin: 6px 0 3px;
+}
+
+html[data-density="compact"] .project-name {
+  font-size: 16px;
+}
+
+html[data-density="compact"] .file-row {
+  padding: 8px 12px;
+}
+
+html[data-density="compact"] .tile {
+  min-height: 78px;
+  padding: 12px;
+}
+
+/* ---------------------------------------------------------- home a card (screens/Sessions.tsx, ProjectCard) */
+
+/* due colonne sul telefono, di più sul tablet; le righe sono basse (--pc-row: con lo spazio, passi di 30 px) e ogni card ne
+   prende quante vuoi (Sessions.tsx legge --pc-min e --pc-row per la maniglia); quella aperta prende tutta la riga */
+.pcards {
+  --pc-min: 150px;
+  --pc-row: 18px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--pc-min)), 1fr));
+  grid-auto-rows: minmax(var(--pc-row), auto);
+  grid-auto-flow: row dense;
+  gap: 10px;
+  padding-top: 2px;
+}
+@media (min-width: 700px) {
+  .pcards {
+    --pc-min: 210px;
+    gap: 12px;
+  }
+}
+
+.pcard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-l);
+  background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+  /* il colore dello stato più urgente, appena accennato in cima */
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ind, transparent) 14%, transparent), transparent 56px);
+}
+.pcard.ind-none,
+.pcard.ind-background {
+  background-image: none;
+}
+.pcard.open {
+  grid-column: 1 / -1;
+  scroll-margin: 8px 0 24px;
+}
+
+.pcard-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-height: 52px;
+  padding: 11px 12px 6px;
+  text-align: left;
+  touch-action: pan-y;
+}
+.pcard-head:active {
+  background: var(--surface);
+}
+.pcard-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.pcard-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-m);
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pcard-chev {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.pcard-line {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pcard-chats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 6px 8px;
+}
+
+/* una chat dentro la card: due righe, titolo e chi/da quanto */
+.pchat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+  touch-action: pan-y;
+  transition: transform 120ms ease-out, background-color 120ms;
+}
+.pchat:active {
+  transform: scale(0.97);
+  background: var(--surface-strong);
+}
+.pchat.dim {
+  opacity: 0.5;
+}
+.pchat .dot {
+  width: 8px;
+  height: 8px;
+}
+.pchat.ind-none .dot {
+  background: var(--idle);
+  opacity: 0.5;
+}
+.pchat-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pchat-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-s);
+  font-weight: 550;
+  line-height: 1.25;
+}
+/* i puntini valgono per il testo dentro: su un contenitore flex verrebbe tagliato di netto */
+.pchat-title > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pchat-title .crown {
+  flex-shrink: 0;
+  color: var(--hot);
+}
+.pchat-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pchat-meta b {
+  font-weight: 600;
+  color: var(--ind, var(--fg));
+}
+.pchat-subs {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--st-work);
+  background: color-mix(in srgb, var(--st-work) 16%, transparent);
+}
+
+.pcard-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  border-radius: 10px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.pcard-more:active {
+  background: var(--surface);
+}
+
+/* aperta: le righe complete della lista, i file fissati e le azioni */
+.pcard-all {
+  padding: 4px 8px 10px;
+}
+.pcard-all .row {
+  background: var(--surface);
+}
+.pcard-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 6px;
+}
+.pcard-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+.pcard-actions button:first-child {
+  flex: 1;
+  white-space: nowrap;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.pcard-actions button:active {
+  filter: brightness(1.15);
+}
+
+/* la card che si apre o si chiude cresce al suo posto e le altre scivolano (transizioni della pagina, dove ci
+   sono): il nome solo durante quel cambio (Sessions.tsx toggle), non nel cambio di schermata */
+html[data-vt="cards"] .pcard {
+  view-transition-name: var(--vtn);
+}
+html[data-vt="cards"]::view-transition-group(*) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.row-subs {
+  color: var(--st-work);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------- misura delle card (colonne × righe) */
+
+.pcard {
+  position: relative;
+}
+/* chiusa: tante colonne e righe quante ne hai scelte (--w, --h); quello che c'è dentro non la allunga */
+.pcard:not(.open) {
+  grid-column: span var(--w, 1);
+  grid-row: span var(--h, 5);
+  contain: size;
+}
+/* le chat riempiono lo spazio che c'è; larga, affiancate (quelle che non ci stanno: "+N altre" nel piede) */
+.pcard:not(.open) .pcard-chats {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 4px;
+  padding-bottom: 2px;
+}
+.pchat.cut {
+  visibility: hidden;
+}
+.pcard-actions-in {
+  flex-shrink: 0;
+  padding: 4px 8px 2px;
+}
+/* il piede: "+N altre" a sinistra, la maniglia a destra */
+.pcard-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 50px 2px 6px;
+}
+.pcard-foot .pcard-more {
+  min-height: 28px;
+  padding: 0 8px;
+}
+.pcard-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 48px;
+  height: 32px;
+  display: grid;
+  place-items: end;
+  padding: 0 10px 9px 0;
+  color: var(--muted);
+  opacity: 0.75;
+  touch-action: none; /* trascinandola la pagina non scorre */
+}
+.pcard-grip:active {
+  color: var(--fg);
+  opacity: 1;
+}
+/* mentre la ridimensioni: colonne × righe */
+.pcard-tip {
+  position: absolute;
+  right: 44px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-accent);
+  background: var(--accent);
+  pointer-events: none;
+}
+.pcard.wide .pchat-title {
+  font-size: var(--text-m);
+}
+.pcard.wide .pchat {
+  min-height: 50px;
+  padding: 8px 10px;
+}
+.pchat-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------- Sistema le card (Sessions.tsx, board/arrange.ts) */
+
+/* la testata e la riga sotto prendono il posto di ricerca e filtri, alte uguali: le card non saltano */
+.pc-arrange {
+  min-height: 60px;
+}
+.pc-arrange-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-m);
+  font-weight: 650;
+}
+.pc-arrange-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-arrange-sub {
+  min-height: 42px;
+}
+.pc-hint {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-s);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-hint b {
+  color: var(--fg);
+  font-weight: 650;
+}
+.pc-arrows {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pc-tool {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--fg);
+}
+.pc-arrange-sub .pc-tool {
+  height: 34px;
+  min-width: 40px;
+}
+.pc-tool:disabled {
+  opacity: 0.3;
+}
+.pc-tool:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.pc-tool-text {
+  padding: 0 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pc-done {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+/* dentro "Sistema le card" la card intera si trascina (niente scorrimento né menu del sistema sotto il dito), e
+   toccarla la sceglie per le frecce: chat e testata non si aprono. La maniglia funziona ancora. */
+.pcards.arranging > .pcard {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.pcards.arranging > .pcard > :not(.pcard-grip) {
+  pointer-events: none;
+}
+.pcards.arranging .pcard-grip {
+  color: var(--accent);
+  opacity: 1;
+}
+/* tremano appena (rotate: non tocca il transform dello spostamento) */
+.pcards.arranging > .pcard:not(.picked) {
+  animation: pc-wiggle 0.42s ease-in-out infinite alternate;
+}
+.pcards.arranging > .pcard:nth-child(2n) {
+  animation-delay: -0.21s;
+}
+.pcards.arranging > .pcard:nth-child(3n) {
+  animation-duration: 0.5s;
+}
+@keyframes pc-wiggle {
+  from {
+    rotate: -0.4deg;
+  }
+  to {
+    rotate: 0.4deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcards.arranging > .pcard {
+    animation: none;
+  }
+}
+html[data-motion="off"] .pcards.arranging > .pcard {
+  animation: none;
+}
+.pcard.selected {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.pcard.picked {
+  z-index: 5;
+  cursor: grabbing;
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 18px 44px rgba(0, 0, 0, 0.5);
+}
+/* tenendo premuto per spostarla non parte la selezione del testo */
+.pcards > .pcard {
+  -webkit-touch-callout: none;
+}

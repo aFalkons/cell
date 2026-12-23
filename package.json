@@ -1,0 +1,20 @@
+{
+  "name": "cell-agent",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "setup": "cd shell/web && bun install --frozen-lockfile && bun run build",
+    "build": "cd shell/web && bun run build",
+    "dev": "shell/dev.sh",
+    "test": "cd hub && bun test",
+    "doctor": "bun hub/cell.ts doctor",
+    "service": "bun hub/cell.ts service",
+    "service:remove": "bun hub/cell.ts service:remove",
+    "pair": "bun hub/cell.ts pair",
+    "devices": "bun hub/cell.ts devices",
+    "revoke": "bun hub/cell.ts revoke",
+    "open": "bun hub/cell.ts open",
+    "update": "bun hub/cell.ts update"
+  }
+}

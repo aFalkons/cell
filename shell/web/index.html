@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <!-- iPad/iPhone: "Aggiungi a Home" la apre a tutto schermo, come un'app -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Cell" />
+    <title>Cell</title>
+    <style>
+      /* Da iPadOS 26 il sistema sfoca la cima delle app web sotto la barra dell'ora, a meno che in alto ci sia un
+         elemento fisso, largo quanto la pagina e a tinta piena: allora colora la barra con quella tinta. Sull'iPad
+         lo decide all'apertura e lo blocca al primo tocco, quindi sta qui e non in React. Più di 10px di altezza
+         (il colore si legge dal CSS) e background-clip: text: il colore c'è ma non dipinge niente sopra i tasti. */
+      #top-edge {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 12px;
+        z-index: 2147483647;
+        pointer-events: none;
+        background-color: var(--bg, #07090d);
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+    </style>
+    <script>
+      // Diagnostica: gli errori della pagina (anche quelli che la lasciano bianca, come uno script che il browser
+      // non capisce) finiscono nel log dell'hub. Script classico, prima del bundle, così parte comunque.
+      (function () {
+        var sent = 0;
+        function report(kind, msg) {
+          if (sent++ > 20) return;
+          try {
+            fetch("/api/client-log", {
+              method: "POST",
+              keepalive: true,
+              body: JSON.stringify({ kind: kind, msg: String(msg).slice(0, 800), ua: navigator.userAgent, w: innerWidth, h: innerHeight, touch: navigator.maxTouchPoints, path: location.pathname }),
+            });
+          } catch (e) {}
+        }
+        addEventListener("error", function (e) {
+          var t = e.target;
+          if (t && t !== window && (t.src || t.href)) report("risorsa", (t.src || t.href) + " non caricato");
+          else report("errore", (e.message || "") + " @ " + (e.filename || "").split("/").pop() + ":" + e.lineno + ":" + e.colno);
+        }, true);
+        addEventListener("unhandledrejection", function (e) {
+          report("promessa", (e.reason && (e.reason.stack || e.reason.message)) || e.reason);
+        });
+        setTimeout(function () {
+          var r = document.getElementById("root");
+          report("avvio", r && r.childElementCount ? "ok" : "pagina vuota dopo 6 s");
+        }, 6000);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="top-edge" aria-hidden="true"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

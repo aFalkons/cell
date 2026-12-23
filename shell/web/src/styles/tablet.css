@@ -1,0 +1,375 @@
+/*
+ * iPad (e finestre grandi): regole che valgono solo fuori dal telefono. Le chiavi sono su <html>, messe da
+ * platform.ts: data-platform (android | ipad | desktop) e data-ff, la forma della finestra
+ * (phone-portrait | phone-landscape | medium | tablet-portrait | tablet-landscape | wide-short).
+ * Il telefono ha sempre data-ff="phone-*": niente di quello che c'è qui lo tocca.
+ * Caricato per ultimo (main.tsx), così vince sulle regole di base a parità di selettore.
+ */
+
+/* ------------------------------------------------------------------ iPad in generale */
+
+html[data-platform="ipad"],
+html[data-platform="ipad"] body {
+  /* niente rimbalzo di tutta la pagina trascinando su testate e barre, niente zoom col doppio tocco */
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* La barra dell'ora ha la tinta piena del tema (#top-edge in index.html): il bagliore della pagina nasce da quella
+   tinta e si accende scendendo, così fra le due non si vede una riga. */
+html[data-platform="ipad"] body {
+  background:
+    linear-gradient(var(--bg), transparent 180px),
+    radial-gradient(120% 60% at 20% 0%, var(--bg-glow) 0%, transparent 60%),
+    radial-gradient(90% 50% at 100% 100%, var(--bg-glow-2) 0%, transparent 55%),
+    var(--bg);
+}
+html[data-platform="ipad"] .desk {
+  background:
+    linear-gradient(var(--bg), transparent 180px),
+    radial-gradient(80% 90% at 0% 0%, var(--bg-glow) 0%, transparent 60%),
+    radial-gradient(60% 80% at 100% 100%, var(--bg-glow-2) 0%, transparent 55%),
+    var(--bg);
+}
+
+/* La tastiera a schermo di iOS non accorcia la pagina, la sposta: con la tastiera su la shell (e i livelli fissi)
+   si stringono alla parte visibile, così composer, campi e pulsanti restano sopra la tastiera. */
+html[data-platform="ipad"].keyboard-open .shell {
+  position: fixed;
+  top: var(--vvtop, 0px);
+  left: 0;
+  right: 0;
+  height: var(--vvh, 100%);
+}
+html[data-platform="ipad"].keyboard-open .sheet-backdrop,
+html[data-platform="ipad"].keyboard-open .ke-backdrop,
+html[data-platform="ipad"].keyboard-open .desk {
+  top: var(--vvtop, 0px);
+  bottom: auto;
+  height: var(--vvh, 100%);
+}
+
+/* ------------------------------------------------------------------ fogli: al centro, non a tutta larghezza */
+
+html:not([data-ff^="phone"]) .sheet-backdrop {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+html:not([data-ff^="phone"]) .sheet {
+  width: min(100%, 560px);
+  max-height: min(85%, 760px);
+  padding-bottom: 16px;
+  border-radius: 24px;
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.7);
+}
+
+/* ------------------------------------------------------------------ schermate (verticale, Split View) */
+
+/* Una colonna leggibile al centro: le schermate del telefono restano quelle, ma non si stirano a 820 px. */
+html[data-ff="medium"] .shell,
+html[data-ff="tablet-portrait"] .shell,
+html[data-ff="tablet-landscape"] .shell,
+html[data-ff="wide-short"] .shell {
+  padding-inline: max(16px, calc((100% - 760px) / 2));
+}
+/* la home a card sull'iPad in orizzontale prende tutta la larghezza: cinque colonne invece di tre */
+html[data-ff="tablet-landscape"] .shell:has(> .home-list),
+html[data-ff="wide-short"] .shell:has(> .home-list) {
+  padding-inline: max(16px, calc((100% - 1160px) / 2));
+}
+/* le bolle della chat non diventano righe da cento caratteri */
+html:not([data-ff^="phone"]) .msg {
+  max-width: min(88%, 620px);
+}
+
+/* ------------------------------------------------------------------ Plancia sull'iPad in orizzontale */
+
+/* barra delle sezioni: bersagli più comodi per il dito */
+html:not([data-ff^="phone"]) .desk {
+  --bar-h: 60px;
+  --bar-w: 80px;
+  --bar-len: 510px;
+  --bar-off-t: 10px;
+  --bar-off-b: max(12px, calc(var(--safe-bottom, 0px) - 6px));
+  --bar-off-l: 12px;
+  --bar-off-r: 12px;
+}
+html:not([data-ff^="phone"]) .dk-nav {
+  padding: 5px;
+  border-radius: 30px;
+}
+html:not([data-ff^="phone"]) .dk-tab {
+  min-width: 78px;
+}
+html:not([data-ff^="phone"]) :is(.dk-tab, .dk-nav-glow) {
+  border-radius: 25px;
+}
+html:not([data-ff^="phone"]) :is(.at-left, .at-right) .dk-tab {
+  min-width: 0;
+  padding: 9px 0 8px;
+}
+html:not([data-ff^="phone"]) .dk-tab-icon {
+  height: 27px;
+}
+html:not([data-ff^="phone"]) .dk-tab-label {
+  font-size: 12px;
+}
+/* con la tastiera a schermo la barra di lato resta, con le sole icone */
+html[data-platform="ipad"].keyboard-open .dk-nav .dk-tab-label {
+  display: none;
+}
+
+/* Tasti: la griglia resta 6×3 (è la stessa del telefono), ma sull'iPad le celle verrebbero rettangoli alti
+   171×235. Si tengono quasi quadrate e la griglia si centra nella pagina. */
+html[data-ff="tablet-landscape"] .dk-track > .dk-page {
+  container-type: size;
+}
+html[data-ff="tablet-landscape"] .dk-page > .dk-grid {
+  flex: none;
+  align-self: center;
+  width: 100%;
+  /* larghezza di una cella × 1,05, tre righe, due spazi da 10 px */
+  height: min(100%, calc((100cqw - 50px) / 6 * 1.05 * 3 + 20px));
+}
+html[data-ff="tablet-landscape"] .dk-grid .dk-key-icon {
+  height: 58px;
+}
+html[data-ff="tablet-landscape"] .dk-grid .dk-key-icon img {
+  width: 58px;
+  height: 58px;
+}
+html[data-ff="tablet-landscape"] .dk-grid .dk-key-icon .icon {
+  width: 34px;
+  height: 34px;
+}
+html[data-ff="tablet-landscape"] .dk-grid .dk-key-emoji {
+  font-size: 42px;
+}
+html[data-ff="tablet-landscape"] .dk-grid .dk-key-label {
+  font-size: 14px;
+}
+html[data-ff="tablet-landscape"] .dk-page-tab,
+html[data-ff="tablet-landscape"] .dk-bar-btn {
+  height: 40px;
+  font-size: 14px;
+}
+
+/* Home: la striscia delle app non diventa una fila di mattoni larghi 180 px */
+html[data-ff="tablet-landscape"] .dk-strip {
+  height: 64px;
+}
+/* tasti larghi e bassi: icona accanto al nome, come una dock */
+html[data-ff="tablet-landscape"] .dk-strip .dk-key {
+  flex-direction: row;
+  gap: 10px;
+  padding: 6px 12px;
+}
+html[data-ff="tablet-landscape"] .dk-strip .dk-key-label {
+  font-size: 14px;
+  -webkit-line-clamp: 1;
+}
+html[data-ff="tablet-landscape"] .dk-agents-card {
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+/* Musica: copertina grande e controlli raccolti accanto, tutto al centro (non info in alto e volume in fondo) */
+html[data-ff="tablet-landscape"] .mu-view {
+  justify-content: center;
+  gap: 40px;
+  padding: 2px 24px;
+}
+html[data-ff="tablet-landscape"] .mu-art:not(.small) {
+  height: min(100%, 470px);
+}
+html[data-ff="tablet-landscape"] .mu-side {
+  flex: 0 1 560px;
+  height: auto;
+  max-height: 100%;
+  gap: 10px;
+}
+html[data-ff="tablet-landscape"] .mu-bottom {
+  margin-top: 18px;
+}
+html[data-ff="tablet-landscape"] .mu-view .mu-title {
+  font-size: 30px;
+}
+/* Home sull'iPad: niente tre colonne alte e vuote. A sinistra musica (larga, copertina accanto) e sotto l'agenda
+   di oggi; a destra gli agenti a tutta altezza. In alto l'ora più grande, in fondo la dock. */
+html[data-ff="tablet-landscape"] .gl-top {
+  height: 92px;
+}
+html[data-ff="tablet-landscape"] .gl-top .dk-time {
+  font-size: 54px;
+}
+html[data-ff="tablet-landscape"] .dk-mid {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "music agents"
+    "today agents";
+}
+html[data-ff="tablet-landscape"] .dk-mid > .dk-agents-card {
+  grid-area: agents;
+}
+html[data-ff="tablet-landscape"] .dk-mid > .dk-today-card {
+  grid-area: today;
+}
+
+/* La card della musica, in Home (.mu-host) e fra i tasti (.wd-host). La copertina si misura sulla card, con le unità
+   del contenitore, e l'immagine le sta dentro senza contare: se no Safari allarga il suo spazio alla misura vera
+   dell'immagine e spinge titolo e comandi fuori dalla card. */
+html[data-ff="tablet-landscape"] .mu-host {
+  display: flex;
+  grid-area: music;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+html[data-ff="tablet-landscape"] .mu-host > .mu-card {
+  flex: 1;
+}
+html[data-ff="tablet-landscape"] .mu-card .mu-art.small img {
+  position: absolute;
+  inset: 0;
+}
+html[data-ff="tablet-landscape"] .mu-card .mu-title {
+  font-size: 18px;
+}
+/* Bassa (una fila di tasti) resta come sul telefono: copertina piccola e titolo, sotto barra e comandi.
+   Larga e alta: copertina a sinistra, accanto titolo, barra e comandi, tutto centrato */
+@container (min-height: 200px) and (min-aspect-ratio: 5 / 4) {
+  html[data-ff="tablet-landscape"] .mu-card {
+    --art: min(100cqh - 36px, 40cqw, 300px);
+    display: grid;
+    grid-template-columns: var(--art) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 24px;
+    row-gap: 14px;
+    padding: 18px 22px 18px 18px;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-card-open {
+    display: contents;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-art.small {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+    width: var(--art);
+    height: var(--art);
+    border-radius: 20px;
+    box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.7);
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-card-text {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 3px;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-scrub {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-card-controls {
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 0;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-title {
+    font-size: 24px;
+    -webkit-line-clamp: 2;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-artist {
+    font-size: 15px;
+  }
+}
+/* quadrata o alta (2×2): copertina grande sopra, il resto sotto */
+@container (min-height: 200px) and (max-aspect-ratio: 5 / 4) {
+  html[data-ff="tablet-landscape"] .mu-card {
+    gap: 12px;
+    padding: 16px;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-card-open {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-art.small {
+    align-self: center;
+    width: min(100cqw - 32px, 100cqh - 190px);
+    height: min(100cqw - 32px, 100cqh - 190px);
+    border-radius: 18px;
+    box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.7);
+  }
+}
+/* con la copertina di lato, accanto ai comandi il volume ci sta solo se resta spazio per trascinarlo: se no va sotto */
+@container (min-height: 200px) and (min-aspect-ratio: 5 / 4) and (max-width: 600px) {
+  html[data-ff="tablet-landscape"] .mu-card .mu-card-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-card-controls .mu-transport {
+    justify-content: center;
+  }
+  html[data-ff="tablet-landscape"] .mu-card .mu-card-controls .mu-volume {
+    flex: none;
+  }
+}
+
+/* in Home l'agenda di oggi è larga e bassa: le voci su due colonne (fra i tasti il widget è stretto: una sola) */
+html[data-ff="tablet-landscape"] .dk-mid .dk-today-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  column-gap: 18px;
+}
+
+/* editor dei tasti e fogli grandi della Plancia: non a tutto schermo su 1180 px */
+html[data-ff="tablet-landscape"] .ke-backdrop {
+  padding: 28px max(16px, calc((100% - 980px) / 2));
+}
+
+/* ------------------------------------------------------------------ dalla Plancia alle schermate e ritorno */
+
+/* la voce "Sessioni" in fondo alla barra, staccata dalle sezioni da una riga */
+.dk-tab-out {
+  margin-left: 13px;
+}
+.dk-tab-out::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--surface-strong);
+}
+:is(.at-left, .at-right) .dk-tab-out {
+  margin: 13px 0 0;
+}
+:is(.at-left, .at-right) .dk-tab-out::before {
+  left: 22%;
+  right: 22%;
+  top: -8px;
+  bottom: auto;
+  width: auto;
+  height: 1px;
+}
+/* in alto a sinistra nelle schermate, al posto dell'ora (che sull'iPad mostra già iOS) */
+.plancia-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-platform="ipad"] .status {
+  height: max(var(--safe-top), 34px);
+}

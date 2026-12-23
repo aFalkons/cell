@@ -1,0 +1,215 @@
+/* Vista divisa del telefono girato (src/board/AgentSplit.tsx): la card dell'agente a sinistra, la chat a destra. */
+
+.sp {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 10px;
+}
+
+/* a sinistra: le card degli agenti del progetto, una per volta; si scorrono di lato come le schede */
+.sp-side {
+  flex: 0 0 min(31%, 290px);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp-tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  border-radius: var(--radius-l);
+}
+.sp-tabs::-webkit-scrollbar {
+  display: none;
+}
+.sp-tab {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.sp-tab > .bd-card {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.sp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sp-nav button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 26px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.sp-nav button:disabled {
+  opacity: 0.3;
+}
+
+/* a destra: i pannelli in fila (chat, terminale, file); scorrono solo insieme alla card di sinistra */
+.sp-panes {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: rgb(0 0 0 / 0.22);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sp-pane {
+  flex: 0 0 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sp-pane > .empty {
+  margin: auto;
+}
+
+/* la chat, come quella della sessione */
+.sp-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 6px;
+}
+.sp-scroll {
+  flex: 1;
+  min-height: 0;
+  padding-top: 8px;
+}
+.sp-chat .composer {
+  padding-bottom: 0;
+}
+
+/* il terminale riempie il pannello */
+.sp-pane > .term {
+  flex: 1;
+  min-height: 0;
+}
+
+/* il file: barra in alto, sotto il testo da leggere o da modificare */
+.sp-file {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.sp-file-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.sp-file-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sp-file-name b,
+.sp-file-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-file-name small {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sp-file-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+}
+.sp-file-state {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sp-file-view {
+  flex: 1;
+  min-height: 0;
+}
+.sp-editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  resize: none;
+  border: 0;
+  outline: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0b0e13;
+  color: var(--fg);
+  font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+
+/* card del terminale (colonne del progetto e scheda a sinistra) */
+.bd-termcard .bd-file-mark {
+  color: var(--fg);
+}
+
+/* scrivendo, la tastiera si prende mezzo schermo: via la testata, restano la card e il pannello
+   (la card non si nasconde: sparendo perderebbe il punto in cui era e si tornerebbe al primo elemento) */
+.keyboard-open .board .bd-head {
+  display: none;
+}
+.keyboard-open .sp {
+  padding: 6px 0 4px;
+}
+
+/* tablet in orizzontale (iPad): frecce da 44 px, la colonna delle card un po' più larga */
+html[data-ff="tablet-landscape"] .sp-side {
+  flex-basis: min(30%, 340px);
+}
+html[data-ff="tablet-landscape"] .sp-nav button {
+  width: 48px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+/* un server del progetto (board/Servers.tsx): il sito vero, a tutto pannello sotto la barra */
+.sp-web {
+  padding: 10px 0 0;
+}
+.sp-web .sp-file-bar {
+  padding: 0 12px;
+}
+.sp-web-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}

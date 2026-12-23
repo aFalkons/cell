@@ -1,0 +1,246 @@
+/* Vocale dalla vista orizzontale (src/board/Voice.tsx): microfono sulle card agente e pannello di registrazione. */
+
+/* La card agente sta in uno slot insieme al microfono (un bottone non può stare dentro un altro):
+   lo slot prende le misure che board.css dà ai figli diretti della riga, la card lo riempie. */
+.bd-row > .bd-slot {
+  position: relative;
+  display: flex;
+  flex: 1 0 calc((100% - 30px) / 3.25);
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  scroll-snap-align: start;
+}
+.bd-slot > .bd-card {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.bd-slot .bd-agent-head {
+  padding-right: 50px; /* la pillolina di stato non finisce sotto il microfono */
+}
+
+.vc-mic {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--btn-radius);
+  /* appena rosso: si vede che è il microfono, ma non sembra già acceso (il rosso pieno è per la registrazione) */
+  background: color-mix(in srgb, var(--danger) 16%, var(--surface-strong));
+  color: color-mix(in srgb, var(--danger) 62%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 34%, transparent);
+}
+.vc-mic:active {
+  background: color-mix(in srgb, var(--danger) 40%, var(--surface-strong));
+}
+
+/* ---------------------------------------------------------- pannello */
+
+.vc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30; /* sopra la vista orizzontale (29) */
+  /* flex e non grid: con grid la riga cresce col testo e il max-height del pannello non tiene,
+     così un vocale lungo spingeva Invia fuori dallo schermo */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: vc-fade 140ms ease-out;
+}
+@keyframes vc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.vc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(760px, 100%);
+  max-height: 100%; /* alto al massimo quanto lo schermo: scorre solo il testo, i bottoni restano in fondo */
+  min-height: 0;
+  padding: 14px 16px 16px;
+  border-radius: var(--radius-l);
+  background: var(--sheet-bg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 20px 60px rgb(0 0 0 / 0.5);
+}
+
+.vc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.vc-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vc-who b {
+  font-size: var(--text-m);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vc-who span {
+  font-size: var(--text-s);
+  color: var(--muted);
+}
+.vc-close {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--btn-radius);
+  background: var(--surface);
+}
+
+/* registrazione: il bottone rosso respira con la voce (--lv da 0 a 1) */
+.vc-rec {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 6px 0 2px;
+}
+.vc-stop {
+  --lv: 0;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 0 0 calc(6px + var(--lv) * 26px)
+    color-mix(in srgb, var(--danger) 26%, transparent);
+  transition: box-shadow 90ms linear;
+}
+/* stop: un quadrato pieno, come su ogni registratore */
+.vc-square {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: currentColor;
+}
+.vc-stop:active {
+  transform: scale(0.95);
+}
+.vc-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-m);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.vc-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 0;
+  color: var(--muted);
+}
+.vc-spin {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: vc-spin 0.8s linear infinite;
+}
+@keyframes vc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* il testo trascritto, grande: si rilegge senza avvicinarsi */
+.vc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.vc-text {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* mentre aggiungi: quello che hai già detto, piccolo, sopra il bottone */
+.vc-text.vc-before {
+  align-self: stretch;
+  max-height: 2.9em;
+  overflow: hidden;
+  font-size: var(--text-s);
+  color: var(--muted);
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.vc-empty {
+  margin: 0;
+  padding: 20px 0;
+  text-align: center;
+  color: var(--muted);
+}
+.vc-error {
+  font-size: var(--text-s);
+  color: var(--danger);
+}
+
+.vc-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.vc-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 10px 16px;
+}
+.vc-gap {
+  flex: 1;
+}
+.vc-send {
+  min-width: 140px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-backdrop,
+  .vc-spin {
+    animation: none;
+  }
+  .vc-stop {
+    transition: none;
+  }
+}
+html[data-motion="off"] .vc-stop {
+  transition: none;
+}

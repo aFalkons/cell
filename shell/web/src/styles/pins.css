@@ -1,0 +1,26 @@
+/* File fissati in home (screens/PinnedFiles.tsx): righe come quelle delle sessioni. */
+
+.pins {
+  display: contents;
+}
+.pin-row .pin-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: 0 -4px 0 -5px;
+  border-radius: 8px;
+  background: var(--accent-faint);
+  color: var(--accent);
+}
+.pin-row .pin-mark {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+/* nella lista dei file: il segno che è fissato */
+.file-pin {
+  flex-shrink: 0;
+  color: var(--accent);
+}

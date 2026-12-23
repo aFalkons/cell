@@ -1,0 +1,94 @@
+/* Dispositivi (screens/Devices.tsx) */
+
+.dv-on {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok, #4ade80);
+  flex-shrink: 0;
+}
+
+.dv-note {
+  margin: var(--space-4) 4px 0;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.5;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.dv-note.warn {
+  color: var(--warn, #ffb14e);
+}
+
+.dv-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-2) 4px var(--space-4);
+}
+
+.dv-qr {
+  width: min(210px, 56vw);
+  aspect-ratio: 1;
+  border-radius: var(--radius-m);
+}
+
+.dv-how {
+  flex: 1 1 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.dv-how p,
+.dv-edit p {
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.45;
+}
+
+.dv-site {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.dv-code {
+  font: 650 30px/1.2 ui-monospace, Menlo, "Roboto Mono", monospace;
+  letter-spacing: 0.08em;
+  user-select: text;
+}
+
+.dv-code.old {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+
+.dv-left {
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2) 4px var(--space-4);
+}
+
+.dv-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+
+.dv-edit .setting-input {
+  width: 100%;
+  max-width: none;
+  min-height: 44px;
+  text-align: left;
+}

@@ -1,0 +1,701 @@
+/* Widget di tempo e personali (src/desk/w/time.tsx, personal.tsx). Le misure base stanno in desk.css; qui come usano
+   lo spazio: le query sono sul riquadro (.wd-host), quindi valgono per iPad e telefono. Riferimenti, in px:
+   telefono 1×1 ≈ 128×100, 2×1 ≈ 246×100 (66 con la barra in basso), 2×2 ≈ 246×208; iPad 1×1 ≈ 157×164,
+   2×1 ≈ 322×164, 3×1 ≈ 488×164, 2×2 ≈ 322×338. */
+
+/* ------------------------------------------------------------------ timer e pomodoro */
+
+.wd-host .wt-timer,
+.wd-host .wt-pomo,
+.wd-host .wt-stop {
+  position: relative;
+}
+/* i caratteri seguono l'anello, non il riquadro */
+.wd-host .wt-dial {
+  container: wt-dial / size;
+}
+.wd-host .wt-dial-in b {
+  font-size: 23cqmin;
+}
+.wd-host .wt-dial.long .wt-dial-in b {
+  font-size: 17cqmin;
+}
+.wd-host .wt-dial-in small {
+  max-width: 68cqmin;
+  overflow: hidden;
+  font-size: clamp(10px, 9cqmin, 15px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd-host .wt-side {
+  justify-content: center;
+  overflow: hidden;
+}
+.wd-host .wt-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd-host .wt-presets .chip,
+.wd-host .wt-laps .chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 32px;
+  padding: 0 8px;
+  color: var(--fg);
+}
+/* ✕ nell'angolo: piccolo da vedere, 40 px da toccare; solo dove la colonna dei comandi non c'è */
+.wt-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.wt-corner i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-strong);
+  color: var(--fg);
+}
+.wd-host .wt-stop .wt-corner {
+  display: grid;
+}
+@container (max-width: 210px) {
+  .wd-host .wt-corner {
+    display: grid;
+  }
+}
+/* sul telefono una riga di tasti (o due con la barra in basso): sei minuti bastano; in una sola niente conteggio */
+@container (min-width: 211px) and (max-width: 300px) and (max-height: 170px) {
+  .wd-host .wt-timer .chip:nth-child(n + 7) {
+    display: none;
+  }
+}
+@container (min-width: 211px) and (max-height: 130px) {
+  .wd-host .wt-pomo .wt-sub {
+    display: none;
+  }
+}
+/* 2×2 del telefono: sotto l'anello ci sono quattro righe */
+@container (min-width: 211px) and (max-aspect-ratio: 3 / 2) and (max-height: 260px) {
+  .wd-host .wt-pomo .wt-main {
+    height: 46cqh;
+  }
+}
+@container (min-width: 211px) and (max-height: 80px) {
+  .wd-host .wt-timer:not(.active) .chip:not(:nth-child(3), :nth-child(4), :nth-child(6)),
+  .wd-host .wt-timer .wt-label,
+  .wd-host .wt-pomo .wt-dots {
+    display: none;
+  }
+  .wd-host .wt-presets .chip {
+    height: 30px;
+    min-width: 34px;
+    padding: 0 6px;
+  }
+  .wd-host .wt-presets {
+    flex-wrap: nowrap;
+  }
+}
+/* iPad: bersagli più grandi */
+@container (min-width: 300px) and (min-height: 150px) {
+  .wd-host .wt-presets {
+    gap: 6px;
+  }
+  .wd-host .wt-presets .chip,
+  .wd-host .wt-laps .chip {
+    min-width: 44px;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .wd-host .wt-label {
+    font-size: 15px;
+  }
+  .wd-host .wt-sub {
+    font-size: 13px;
+  }
+  .wd-host .wt-dots i {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+/* 2×2 dell'iPad: i minuti su una riga sola, larghi uguali */
+@container (min-width: 300px) and (max-aspect-ratio: 3 / 2) {
+  .wd-host .wt-side,
+  .wd-host .wt-timer .wt-presets {
+    width: 100%;
+  }
+  .wd-host .wt-timer .wt-presets {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .wd-host .wt-timer .wt-presets .chip {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ cronometro */
+
+.wd-host .wt-big {
+  flex: 1;
+  justify-content: center;
+}
+.wd-host .wt-stop.wide {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.wd-host .wt-stop.wide .wt-big b {
+  font-size: min(34cqh, 14cqw);
+}
+.wt-laps {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 74px;
+  max-height: 100%;
+}
+.wt-lap-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.wt-lap-list span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.6;
+}
+.wt-lap-list small {
+  font-size: 11px;
+  color: var(--muted);
+}
+@container (max-height: 80px) {
+  .wd-host .wt-big small {
+    display: none;
+  }
+}
+@container (max-width: 210px) {
+  .wd-host .wt-big b {
+    font-size: min(30cqh, 19cqw);
+  }
+}
+
+/* ------------------------------------------------------------------ quanto manca */
+
+.wd-host .wt-count .wt-when {
+  display: none;
+}
+.wd-host .wt-count.word b {
+  font-size: min(30cqh, 17cqw);
+}
+/* stretto: il nome va a capo invece di tagliarsi */
+@container (max-width: 210px) and (min-height: 90px) {
+  .wd-host .wt-count b {
+    font-size: min(32cqh, 34cqw);
+  }
+  .wd-host .wt-count span {
+    display: -webkit-box;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+/* basso: il numero a sinistra, il resto accanto */
+@container (max-height: 80px) {
+  .wd-host .wt-count {
+    display: grid;
+    grid-template-columns: auto minmax(0, auto);
+    align-content: center;
+    justify-content: center;
+    justify-items: start;
+    column-gap: 10px;
+    padding-block: 6px;
+    text-align: left;
+  }
+  .wd-host .wt-count b {
+    grid-row: 1 / 3;
+    align-self: center;
+    font-size: min(50cqh, 24cqw);
+  }
+  .wd-host .wt-count.word b {
+    font-size: min(34cqh, 17cqw);
+  }
+  .wd-host .wt-count small {
+    align-self: end;
+  }
+  .wd-host .wt-count.word span {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+}
+@container (min-height: 150px) {
+  .wd-host .wt-count b {
+    font-size: min(40cqh, 34cqw);
+  }
+  .wd-host .wt-count.word b {
+    font-size: min(30cqh, 22cqw);
+  }
+  .wd-host .wt-count small {
+    font-size: 13px;
+  }
+  .wd-host .wt-count span {
+    font-size: 15px;
+  }
+}
+@container (min-height: 150px) and (min-width: 300px) {
+  .wd-host .wt-count span {
+    font-size: 18px;
+  }
+  .wd-host .wt-count .wt-when {
+    display: block;
+    margin-top: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------ fusi orari */
+
+.wd-host .wt-zone small.same {
+  display: none;
+}
+.wd-host .wt-zone small i {
+  display: none;
+  font-style: normal;
+}
+.wd-host .wt-city {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (min-height: 150px) {
+  .wd-host .wt-world {
+    row-gap: 10px;
+  }
+  .wd-host .wt-zone b {
+    font-size: min(36px, 9cqw);
+  }
+  .wd-host .wt-zone .wt-city {
+    font-size: 13px;
+  }
+  .wd-host .wt-zone small {
+    font-size: 12px;
+  }
+}
+/* alto: una città per riga, l'ora grande a destra e sotto al nome quanto è avanti o indietro */
+@container (min-height: 190px) {
+  .wd-host .wt-world {
+    --row: calc((100cqh - 24px) / var(--n));
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .wd-host .wt-zone {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    column-gap: 10px;
+    width: 100%;
+    min-height: 0;
+    border-top: 1px solid var(--line);
+  }
+  .wd-host .wt-zone:first-child {
+    border-top: 0;
+  }
+  .wd-host .wt-zone .wt-city {
+    font-size: clamp(13px, calc(var(--row) * 0.24), 18px);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--fg);
+  }
+  .wd-host .wt-zone b {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    font-size: clamp(18px, calc(var(--row) * 0.5), 44px);
+    line-height: 1;
+  }
+  .wd-host .wt-zone small,
+  .wd-host .wt-zone small.same {
+    display: block;
+    font-size: clamp(10px, calc(var(--row) * 0.17), 13px);
+    line-height: 1.2;
+  }
+  .wd-host .wt-zone small.same {
+    color: var(--muted);
+  }
+  .wd-host .wt-zone small i {
+    display: inline;
+  }
+}
+
+/* ------------------------------------------------------------------ orologio */
+
+@container (min-height: 150px) and (min-width: 300px) {
+  .wd-host.wd-clock .dk-time {
+    font-size: min(58cqh, 33cqw);
+  }
+  .wd-host.wd-clock .dk-date {
+    margin-top: 4px;
+    font-size: 18px;
+  }
+  .wd-host.wd-clock .dk-mac {
+    font-size: 13px;
+  }
+  .wd-host.wd-clock > .gl-clock {
+    padding: 0 18px;
+  }
+}
+@container (min-height: 190px) and (max-width: 300px) {
+  .wd-host.wd-clock .dk-time {
+    font-size: 32cqw;
+  }
+}
+
+/* ------------------------------------------------------------------ avanzamento */
+
+.wd-host .wt-k {
+  flex-shrink: 0;
+}
+.wd-host .wt-k small {
+  display: none;
+}
+/* basso: due colonne, la barra sotto al nome */
+/* celle basse (88–95 px: telefono con la barra in basso) */
+@container (max-height: 96px) {
+  .wd-host .wt-progress {
+    gap: 4px;
+    padding-block: 8px;
+  }
+}
+@container (max-height: 80px) {
+  .wd-host .wt-progress {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: 6px 16px;
+    padding-block: 6px;
+  }
+  .wd-host .wt-progress .gl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px;
+  }
+  .wd-host .wt-progress .wt-k {
+    width: auto;
+  }
+  .wd-host .wt-progress .gl-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@container (min-height: 150px) {
+  .wd-host .wt-progress {
+    gap: 14px;
+  }
+  .wd-host .wt-progress .gl-row {
+    font-size: 14px;
+  }
+  .wd-host .wt-k {
+    width: 82px;
+    font-size: 14px;
+  }
+  .wd-host .wt-progress .gl-bar {
+    height: 8px;
+    border-radius: 4px;
+  }
+}
+/* alto: nome e quanto resta sopra, la barra sotto a tutta larghezza */
+@container (min-height: 190px) {
+  .wd-host .wt-progress {
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .wd-host .wt-progress .gl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    font-size: clamp(13px, 5.4cqh, 18px);
+    font-weight: 600;
+  }
+  .wd-host .wt-k {
+    width: auto;
+    font-size: clamp(12px, 4.8cqh, 16px);
+    color: var(--fg);
+  }
+  .wd-host .wt-k small {
+    display: inline;
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .wd-host .wt-progress .gl-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex: none;
+    height: clamp(7px, 3.2cqh, 12px);
+    border-radius: 6px;
+  }
+}
+
+/* ------------------------------------------------------------------ nota */
+
+.wd-host .wn-note {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  cursor: pointer;
+}
+.wd-host .wn-note .wn-body {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.wd-host .wn-note .wd-wait {
+  flex: 1;
+}
+.wd-host .wn-note:active {
+  background-color: var(--surface-strong);
+}
+@container (min-height: 150px) and (min-width: 300px) {
+  .wd-host .wn-note .wn-body {
+    font-size: 16px;
+  }
+}
+
+/* ------------------------------------------------------------------ checklist */
+
+.wc-check {
+  gap: 8px;
+}
+.wc-check .wc-list {
+  flex: 1;
+  overscroll-behavior: auto;
+  overscroll-behavior-y: contain;
+}
+.wc-check .wc-add {
+  position: relative;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin: -4px 0;
+}
+.wc-check .wc-add::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.wc-check .wc-item {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 4px 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.wc-check .wc-item:active {
+  background: var(--surface);
+}
+.wc-bar {
+  position: relative;
+  flex-shrink: 0;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.1);
+}
+.wc-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition:
+    width 260ms ease,
+    background-color 260ms ease;
+}
+.wc-check.all .wc-bar i {
+  background: #4ade80;
+}
+.wc-check.all .dk-card-head > .icon,
+.wc-check.all .dk-card-more {
+  color: #4ade80;
+}
+.wc-again {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 36px;
+  margin: 8px 0 2px;
+  color: var(--fg);
+}
+@container (min-height: 300px) and (min-width: 300px) {
+  .wc-check .wc-item {
+    min-height: 46px;
+    font-size: 15px;
+  }
+  .wc-check .dk-check {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ------------------------------------------------------------------ contatore */
+
+/* stretto: il numero sopra e i due bottoni sotto, larghi mezza card */
+.wd-host .wc-counter {
+  gap: 4px;
+  padding: 8px;
+}
+.wd-host .wc-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd-host .wc-row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px 6px;
+  width: 100%;
+  min-height: 0;
+}
+.wc-n {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  font-size: min(34cqh, calc(130cqw / var(--len)), 72px);
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.wd-host .wc-row .mu-btn {
+  grid-row: 2;
+  width: 100%;
+  height: clamp(30px, 27cqh, 60px);
+  border-radius: 14px;
+  font-size: clamp(18px, 14cqh, 28px);
+  line-height: 1;
+}
+/* largo: − numero + su una riga */
+@container (min-width: 211px) {
+  .wd-host .wc-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+  }
+  .wc-n {
+    grid-column: 2;
+    height: 100%;
+    font-size: min(46cqh, calc(80cqw / var(--len)), 84px);
+  }
+  .wd-host .wc-row .mu-btn {
+    grid-row: 1;
+    width: clamp(44px, 42cqh, 72px);
+    height: clamp(34px, 42cqh, 72px);
+    border-radius: 999px;
+  }
+}
+@container (max-width: 210px) and (max-height: 80px) {
+  .wd-host .wc-label {
+    display: none;
+  }
+  .wd-host .wc-row {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+  }
+  .wc-n {
+    grid-column: 2;
+    font-size: min(24px, calc(60cqw / var(--len)));
+  }
+  .wd-host .wc-row .mu-btn {
+    grid-row: 1;
+    height: 36px;
+  }
+}
+@container (min-height: 150px) {
+  .wd-host .wc-label {
+    font-size: 13px;
+  }
+}
+
+/* ------------------------------------------------------------------ respiro */
+
+.wd-host .wb-breathe b {
+  font-size: clamp(15px, 11cqmin, 34px);
+}
+.wd-host .wb-breathe small {
+  font-size: clamp(12px, 8cqmin, 24px);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--fg) 75%, transparent);
+}
+
+/* ------------------------------------------------------------------ citazione */
+
+.wq-text {
+  animation: wq-in 260ms ease;
+}
+@keyframes wq-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wq-text {
+    animation: none;
+  }
+}
+@container (max-height: 80px) {
+  .wd-host .wq-quote {
+    gap: 2px;
+    padding-block: 6px;
+  }
+  .wd-host .wq-text {
+    font-size: 12px;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
+  }
+}
+@container (min-height: 150px) and (min-width: 300px) {
+  .wd-host .wq-text {
+    font-size: 17px;
+    -webkit-line-clamp: 5;
+  }
+  .wd-host .wq-quote small {
+    font-size: 13px;
+  }
+}
+@container (min-height: 150px) and (min-width: 450px) {
+  .wd-host .wq-text {
+    font-size: 21px;
+    -webkit-line-clamp: 4;
+  }
+}

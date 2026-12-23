@@ -1,0 +1,13 @@
+#!/bin/bash
+# Il comando `cell`. ./install.sh lo collega nella cartella dei comandi di Homebrew; rimanda a hub/cell.ts di questa
+# copia del progetto, ovunque sia.
+set -euo pipefail
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  [[ $src == /* ]] || src="$dir/$src"
+done
+root="$(cd -P "$(dirname "$src")/.." && pwd)"
+command -v bun >/dev/null || PATH="$HOME/.bun/bin:$PATH"
+exec bun "$root/hub/cell.ts" "$@"

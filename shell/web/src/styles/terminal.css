@@ -1,0 +1,81 @@
+/* Terminale della sessione (terminal/TerminalView.tsx). */
+
+/* ---------------------------------------------------------- terminale */
+
+.term {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.term-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.term-tools button {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12.5px;
+}
+
+.term-state {
+  flex: 1;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.term-state.open {
+  color: #6fd08c;
+}
+
+.term-state.closed {
+  color: var(--danger);
+}
+
+.term-box {
+  flex: 1;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b0e13;
+  padding: 4px;
+}
+
+.term-box .xterm {
+  height: 100%;
+}
+
+.keybar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-bottom: 2px;
+}
+
+.keyrow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.keyrow button {
+  height: 36px;
+  border-radius: 9px;
+  background: var(--surface);
+  font: 12.5px ui-monospace, monospace;
+  touch-action: none;
+  user-select: none;
+}
+
+.keyrow button:active,
+.keyrow button.on {
+  background: var(--accent);
+  color: #04131b;
+}

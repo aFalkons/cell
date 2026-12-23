@@ -1,0 +1,138 @@
+/* La card degli agenti, in Home e fra i tasti (src/desk/AgentsCard.tsx). Tutto sotto .dk-agents-card: questo file
+   arriva prima di desk.css, e a parità di peso vincerebbe quello. */
+
+.dk-card.dk-agents-card {
+  gap: 8px;
+}
+/* la testata è un tasto: l'area di tocco arriva ai bordi della card, il disegno resta sottile */
+.dk-agents-card .wa-head {
+  margin: -12px -14px -8px;
+  padding: 12px 14px 8px;
+}
+.dk-agents-card .wa-head:active {
+  background: var(--surface-strong);
+}
+/* una riga sola: in una card stretta gli ultimi (i fermi) restano fuori, il totale è già nella testata */
+.dk-agents-card .wa-counts {
+  flex-shrink: 0;
+  gap: 8px 14px;
+  height: 30px;
+  overflow: hidden;
+}
+.dk-agents-card .wa-counts .dk-count {
+  position: relative;
+  white-space: nowrap;
+  transition: opacity 140ms ease;
+}
+.dk-agents-card .wa-counts .dk-count::after {
+  content: "";
+  position: absolute;
+  inset: -6px -7px;
+  border-radius: 10px;
+}
+.dk-agents-card .wa-counts.filtered .dk-count:not(.on) {
+  opacity: 0.4;
+}
+.dk-agents-card .wa-counts .dk-count.on {
+  color: var(--fg);
+}
+/* i fermi sono il resto: contano, ma senza gridare */
+.dk-agents-card .wa-counts .dk-count.st-idle b {
+  color: color-mix(in srgb, var(--fg) 60%, transparent);
+}
+.dk-agents-card .wa-list {
+  flex: 1;
+  gap: 0;
+  margin: 0 -14px -12px;
+  padding: 0 14px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* tre righe: titolo e stato, progetto e da quanto, e sotto, a tutta larghezza, cosa sta facendo */
+.dk-agents-card .wa-row {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 0;
+  align-items: baseline;
+  margin: 0 -14px;
+  padding: 8px 14px;
+  text-align: left;
+}
+.dk-agents-card .wa-row:active {
+  background: var(--surface-strong);
+}
+.dk-agents-card .wa-row + .wa-row {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.dk-agents-card .wa-row .bd-mark {
+  grid-row: 1 / 4;
+  align-self: start;
+  margin-top: 3px;
+}
+.dk-agents-card .wa-row .dk-agent-text,
+.dk-agents-card .wa-row .dk-agent-state {
+  display: contents;
+}
+.dk-agents-card .wa-row .dk-agent-text b {
+  grid-area: 1 / 2;
+}
+.dk-agents-card .wa-row .dk-agent-text > small {
+  grid-area: 2 / 2;
+}
+.dk-agents-card .wa-row .wa-state {
+  grid-area: 1 / 3;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--st);
+}
+.dk-agents-card .wa-row .dk-agent-state small {
+  grid-area: 2 / 3;
+  justify-self: end;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dk-agents-card .wa-step {
+  grid-area: 3 / 2 / 4 / 4;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin-top: 2px;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--fg) 72%, transparent);
+}
+.dk-agents-card .wa-step .icon {
+  flex-shrink: 0;
+  color: var(--st);
+}
+.dk-agents-card .wa-step > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-agents-card .wa-step.t-ask {
+  font-weight: 600;
+  color: var(--st-wait);
+}
+.dk-agents-card .wa-step.t-err {
+  color: color-mix(in srgb, var(--danger) 70%, white);
+}
+.dk-agents-card .st-idle .wa-step,
+.dk-agents-card .st-done .wa-step {
+  color: var(--muted);
+}
+/* sull'iPad c'è posto: quello che ti chiedono può andare su due righe */
+html[data-ff="tablet-landscape"] .dk-agents-card .wa-step.t-ask > span {
+  display: -webkit-box;
+  white-space: normal;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+html[data-ff="tablet-landscape"] .dk-agents-card .dk-agent-text b {
+  font-size: 14px;
+}

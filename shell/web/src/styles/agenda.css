@@ -1,0 +1,1152 @@
+/* Agenda (src/agenda): settimana, giornata, modulo. */
+
+:root {
+  --k-event: var(--accent);
+  --k-call: #6fdc9b;
+  --k-task: var(--hot);
+  --k-prompt: #b9a2ff;
+  --k-note: #e6d17a;
+  --k-diary: #f0a3c8;
+}
+.k-event { --k: var(--k-event); }
+.k-call { --k: var(--k-call); }
+.k-task { --k: var(--k-task); }
+.k-prompt { --k: var(--k-prompt); }
+.k-note { --k: var(--k-note); }
+
+.ag-today {
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------- settimana */
+
+.ag-week {
+  flex-shrink: 0;
+  padding-bottom: var(--space-2);
+  touch-action: pan-y;
+  user-select: none;
+}
+.ag-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.ag-wd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0 5px;
+  border-radius: var(--radius-m);
+  min-height: var(--tap);
+}
+.ag-wd-name {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ag-wd.we .ag-wd-name {
+  opacity: 0.7;
+}
+.ag-wd-num {
+  font-size: var(--text-l);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ag-wd.today .ag-wd-num {
+  color: var(--accent);
+}
+.ag-wd.sel {
+  background: var(--accent);
+}
+.ag-wd.sel .ag-wd-name,
+.ag-wd.sel .ag-wd-num {
+  color: var(--on-accent);
+}
+.ag-dots {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+}
+.ag-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--k);
+}
+.ag-wd.sel .ag-dots i {
+  background: var(--on-accent);
+  opacity: 0.75;
+}
+
+/* ---------------------------------------------------------- giornata */
+
+.ag-day {
+  padding-bottom: var(--space-4);
+}
+.ag-allday {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+}
+.ag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--k) 18%, transparent);
+  color: var(--fg);
+  font-size: var(--text-s);
+}
+.ag-pill svg {
+  color: var(--k);
+  flex-shrink: 0;
+}
+.ag-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ag-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 10px 8px 12px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--k);
+  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 160ms;
+  touch-action: pan-y;
+}
+.ag-row.past {
+  opacity: 0.55;
+}
+.ag-row.done .ag-row-title span:not(.ag-row-at) {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.ag-row.will-done {
+  background: color-mix(in srgb, var(--k-call) 22%, var(--surface));
+}
+.ag-row.will-later {
+  background: color-mix(in srgb, var(--k-task) 22%, var(--surface));
+}
+.ag-time {
+  display: flex;
+  flex-direction: column;
+  width: 44px;
+  flex-shrink: 0;
+  font-size: var(--text-s);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ag-time small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.ag-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  min-height: 40px;
+  justify-content: center;
+}
+.ag-row-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-m);
+}
+.ag-row-title svg {
+  color: var(--k);
+  flex-shrink: 0;
+}
+.ag-row-title span:not(.ag-row-at) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-row-title svg:last-child:not(:first-child) {
+  color: var(--muted);
+}
+.ag-row-at {
+  font-size: var(--text-s);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ag-row-meta {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-check {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 10px 0 2px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 2px solid var(--k);
+  color: var(--on-accent);
+  /* area di tocco più grande del quadratino */
+  box-shadow: 0 0 0 10px transparent;
+}
+.ag-row.done .ag-check {
+  background: var(--k);
+}
+.ag-join {
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--k-call) 25%, transparent);
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ag-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 8px;
+  color: var(--danger);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ag-now::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--danger);
+}
+
+.ag-section {
+  margin-top: var(--space-4);
+}
+.ag-section-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px 8px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ag-fold {
+  min-height: var(--tap);
+  padding-bottom: 0;
+}
+.ag-late {
+  color: var(--danger);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ag-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--k-note) 10%, var(--surface));
+  text-align: left;
+  font-size: var(--text-s);
+}
+.ag-note span {
+  color: var(--muted);
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ag-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 48px;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--muted);
+}
+.ag-empty span {
+  color: var(--fg);
+}
+
+/* ---------------------------------------------------------- aggiunta veloce */
+
+.ag-quick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 0 calc(8px + var(--safe-bottom));
+}
+.ag-quick form {
+  flex: 1;
+  display: flex;
+}
+.ag-quick .field {
+  flex: 1;
+}
+.ag-pending {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  padding: 4px 2px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------- modulo */
+
+.ag-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  max-height: calc(85dvh - 60px);
+  padding-bottom: 4px;
+}
+.ag-kinds {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ag-title {
+  font-size: var(--text-l);
+}
+.ag-when {
+  display: flex;
+  gap: 8px;
+}
+.ag-when .field {
+  flex: 1;
+  min-width: 0;
+}
+.ag-when input[type="time"] {
+  flex: 0 0 120px;
+}
+.ag-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.ag-inline .field {
+  flex: 1;
+}
+.ag-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: var(--text-s);
+}
+.ag-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.ag-hint {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  padding: 0 4px;
+}
+.ag-form .sheet-label {
+  padding: 4px 4px 0;
+}
+.ag-form .chips {
+  padding-bottom: 0;
+}
+.ag-form input[type="date"],
+.ag-form input[type="time"],
+.ag-form select {
+  color-scheme: dark;
+}
+.ag-notes {
+  resize: none;
+  font: inherit;
+  line-height: 1.45;
+}
+.ag-actions {
+  display: flex;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  padding-top: 6px;
+  background: var(--sheet-bg);
+}
+.ag-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ag-actions .btn.primary {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------- testata e viste */
+
+.ag-title-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.ag-title-btn .session-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ag-modes {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-bottom: var(--space-2);
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ag-modes button {
+  flex: 1 0 auto;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: var(--text-s);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ag-modes button.on {
+  background: var(--surface-strong);
+  color: var(--fg);
+  font-weight: 600;
+}
+.ag-taskbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  flex-shrink: 0;
+  margin-bottom: var(--space-2);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--k-task) 16%, transparent);
+  font-size: var(--text-xs);
+}
+.ag-taskbar svg:first-child {
+  color: var(--k-task);
+}
+.ag-day-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 2px 6px;
+  font-size: var(--text-s);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.ag-day-head.today {
+  color: var(--accent);
+}
+.ag-list-day {
+  margin-bottom: var(--space-2);
+}
+.ag-nothing {
+  padding: 2px 2px 8px;
+  font-size: var(--text-s);
+  color: var(--muted);
+}
+.ag-sub {
+  margin-top: var(--space-2);
+}
+.ag-sub-title {
+  padding: 4px 2px 6px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.ag-sheet-list {
+  max-height: 65dvh;
+  overflow-y: auto;
+}
+.ag-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 10px;
+}
+
+/* ---------------------------------------------------------- griglia a ore */
+
+.tg {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tg-head,
+.tg-allday {
+  display: flex;
+  flex-shrink: 0;
+}
+.tg-gutter {
+  width: 40px;
+  flex-shrink: 0;
+}
+.tg-head-day {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 0 6px;
+}
+.tg-head-day span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.tg-head-day b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: var(--text-m);
+  font-variant-numeric: tabular-nums;
+}
+.tg-head-day.today b {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.tg-allday {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.tg-more {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 24px;
+  color: var(--muted);
+}
+.tg-allday-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 1px;
+}
+.tg-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--k) 30%, var(--card-bg));
+  overflow: hidden;
+}
+.tg-chip-check {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1.5px solid var(--k);
+}
+.tg-chip.done .tg-chip-check {
+  background: var(--k);
+}
+.tg-chip-title {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tg-chip.done .tg-chip-title {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.tg-chip-more {
+  padding: 2px 5px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: left;
+}
+.tg-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* il gesto di lato è nostro (periodo prima/dopo): il browser scorre solo in verticale */
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.tg-body {
+  position: relative;
+  display: flex;
+}
+.tg-hours {
+  position: relative;
+  width: 40px;
+  flex-shrink: 0;
+}
+.tg-hours span {
+  position: absolute;
+  right: 6px;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tg-cols {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.tg-col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+  background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px var(--hour));
+}
+.tg-col.today {
+  background-color: var(--accent-faint);
+}
+.tg-block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  border-left: 3px solid var(--k);
+  background: color-mix(in srgb, var(--k) 30%, var(--card-bg));
+  font-size: 11px;
+  line-height: 1.25;
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+.tg-block.short {
+  flex-direction: row;
+  align-items: center;
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+.tg-block.dragging {
+  z-index: 3;
+  opacity: 0.92;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
+}
+.tg-block-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tg-block.short .tg-block-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tg-block-title svg {
+  display: inline;
+  vertical-align: -1px;
+  margin-right: 3px;
+  color: var(--k);
+}
+.tg-block-time {
+  color: color-mix(in srgb, var(--fg) 70%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tg-block.done .tg-block-title {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.tg-block-preview {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--k);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+.tg-resize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.tg-resize::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 16px;
+  height: 3px;
+  margin-left: -8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--fg) 40%, transparent);
+}
+.tg-block.short .tg-resize::after {
+  display: none;
+}
+.tg-now {
+  position: absolute;
+  left: -1px;
+  right: 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--danger);
+  pointer-events: none;
+}
+.tg-now i {
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* settimana: colonne da ~45 px, si tiene solo il titolo */
+.tg.narrow .tg-block {
+  padding: 2px 3px;
+  border-left-width: 2px;
+  font-size: 10px;
+}
+.tg.narrow .tg-block-title svg,
+.tg.narrow .tg-block-time {
+  display: none;
+}
+
+/* ---------------------------------------------------------- mese */
+
+.mv {
+  touch-action: pan-y;
+  user-select: none;
+}
+.mv-names {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding-bottom: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.mv-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.mv-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 78px;
+  padding: 3px 2px;
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.mv-cell.out {
+  opacity: 0.4;
+}
+.mv-cell.sel {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.mv-num {
+  align-self: center;
+  min-width: 22px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.mv-cell.today .mv-num {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.mv-chip {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--k) 32%, var(--card-bg));
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mv-chip-more {
+  padding-left: 3px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.mv.compact .mv-cell {
+  align-items: center;
+  min-height: 44px;
+  background: none;
+}
+.mv.compact .mv-cell.sel {
+  background: var(--accent);
+  box-shadow: none;
+}
+.mv.compact .mv-cell.sel .mv-num {
+  color: var(--on-accent);
+}
+.mv.compact .mv-cell.sel .ag-dots i {
+  background: var(--on-accent);
+}
+.mv + .ag-day-head {
+  margin-top: var(--space-2);
+}
+
+/* ---------------------------------------------------------- diario (Diary.tsx) */
+
+.dy {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--space-5);
+}
+/* nella colonna che scorre nessun pezzo deve schiacciarsi (il testo lungo resterebbe tagliato) */
+.dy > * {
+  flex-shrink: 0;
+}
+.dy-moods {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0 var(--space-3);
+}
+.dy-moods button {
+  flex: 1;
+  height: 48px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: 24px;
+  line-height: 1;
+  filter: grayscale(0.85);
+  opacity: 0.6;
+  transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 140ms, filter 140ms;
+}
+.dy-moods button.on {
+  background: var(--accent-soft);
+  filter: none;
+  opacity: 1;
+  transform: scale(1.06);
+}
+.dy-moods button:active {
+  transform: scale(0.94);
+}
+.banner.dy-conflict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: color-mix(in srgb, var(--hot) 14%, transparent);
+  color: var(--fg);
+}
+.dy-conflict .chip {
+  flex-shrink: 0;
+}
+.dy-text {
+  width: 100%;
+  min-height: 180px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  padding: 14px 16px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-m);
+  line-height: 1.55;
+}
+.dy-text::placeholder {
+  color: var(--muted);
+}
+.dy-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: var(--space-2);
+}
+.dy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg);
+}
+.dy-tag-input {
+  flex: 1;
+  min-width: 90px;
+  height: 34px;
+  border: 0;
+  outline: 0;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-s);
+}
+.dy-fold {
+  margin-top: var(--space-3);
+}
+.dy-fold .ag-fold {
+  width: 100%;
+  text-align: left;
+}
+.dy-fold-title {
+  flex: 1;
+  min-width: 0;
+}
+.dy-hint {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.dy-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dy-questions .chip {
+  color: var(--fg);
+  text-align: left;
+}
+.dy-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dy-edit.chip {
+  color: var(--muted);
+}
+.dy-work {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dy-work-p {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: var(--text-s);
+}
+.dy-work-p span {
+  color: var(--fg);
+}
+.dy-work-p small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dy-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  text-align: left;
+}
+.dy-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+.dy-card-tags {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dy-card-text {
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dy-pages .ag-sub-title {
+  padding-top: var(--space-3);
+}
+.dy-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 52px;
+  padding: 6px 0 calc(6px + var(--safe-bottom));
+}
+.dy-mic {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface-strong));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 30%, transparent);
+}
+.dy-status {
+  flex: 1;
+  text-align: right;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.dy-rec {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: dy-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes dy-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+.dy-rec-time {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-s);
+}
+.dy-level {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.dy-level span {
+  display: block;
+  height: 100%;
+  background: var(--danger);
+  transition: width 100ms linear;
+}
+.dy-foot .btn {
+  padding: 10px 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dy-rec {
+    animation: none;
+  }
+}
+
+/* la riga del diario in fondo a una giornata dell'agenda */
+.dy-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--space-2);
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--k-diary) 10%, var(--surface));
+  text-align: left;
+  font-size: var(--text-s);
+}
+.dy-row > svg:first-child {
+  color: var(--k-diary);
+  flex-shrink: 0;
+}
+.dy-row > svg:last-child {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.dy-row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dy-row.empty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+}
+.ag-wd .ag-diary {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--k-diary);
+}
+.ag-wd {
+  position: relative;
+}
+.mv-diary {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--k-diary);
+}

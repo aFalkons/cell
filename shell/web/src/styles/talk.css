@@ -1,0 +1,178 @@
+/* Parla (desk/Talk.tsx): il pannello della conversazione a voce, in basso al centro sopra la Plancia. */
+.tk {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pb, 0px) + 18px);
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(620px, calc(100% - var(--pl, 0px) - var(--pr, 0px) - 32px));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 14px 14px 16px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--surface-strong, #1b1b1f) 78%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  animation: tk-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+/* fuori dalla Plancia: appena sopra il campo della chat, che resta visibile mentre Parla ci scrive; la testata è libera */
+.tk.tk-float {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  z-index: 60;
+  width: min(560px, calc(100% - 32px));
+}
+@keyframes tk-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.97);
+  }
+}
+.tk-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tk-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.tk-off .tk-label {
+  color: var(--muted);
+}
+.tk-you,
+.tk-reply,
+.tk-hint {
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tk-you {
+  color: var(--fg);
+  -webkit-line-clamp: 3;
+}
+.tk-you.dim {
+  color: var(--muted);
+  font-size: 14px;
+  -webkit-line-clamp: 1;
+}
+.tk-reply {
+  color: var(--fg);
+  font-weight: 500;
+  -webkit-line-clamp: 4;
+}
+.tk-hint {
+  color: var(--muted);
+}
+.tk-error {
+  font-size: 14px;
+  color: var(--danger);
+}
+.tk-actions {
+  display: flex;
+  gap: 8px;
+  align-self: flex-start;
+}
+.tk-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+  border: none;
+}
+.tk-btn:active {
+  transform: scale(0.94);
+}
+
+/* il cerchio: segue la voce quando ascolta, gira quando pensa, pulsa quando parla */
+.tk-orb {
+  --lvl: 0;
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.tk-orb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 70%, white), var(--accent) 60%, color-mix(in srgb, var(--accent) 60%, black));
+  transform: scale(calc(0.82 + var(--lvl) * 0.3));
+  transition: transform 0.08s linear;
+  box-shadow: 0 0 calc(10px + var(--lvl) * 30px) color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.tk-orb i {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.tk-starting .tk-orb::before {
+  opacity: 0.5;
+  transform: scale(0.8);
+}
+.tk-thinking .tk-orb::before {
+  transform: scale(0.85);
+}
+.tk-thinking .tk-orb i,
+.tk-starting .tk-orb i {
+  border-top-color: var(--accent);
+  border-right-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  animation: tk-spin 0.9s linear infinite;
+}
+.tk-speaking .tk-orb::before {
+  animation: tk-talk 0.9s ease-in-out infinite;
+}
+.tk-off .tk-orb::before {
+  background: var(--muted);
+  box-shadow: none;
+  transform: scale(0.7);
+}
+@keyframes tk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tk-talk {
+  0%,
+  100% {
+    transform: scale(0.86);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+html[data-motion="off"] .tk-orb::before,
+html[data-motion="off"] .tk-orb i {
+  animation: none !important;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-orb::before,
+  .tk-orb i {
+    animation: none !important;
+  }
+}
+
+/* il tasto Parla nella barra: acceso mentre la conversazione è aperta */
+.dk-tab.dk-talk.on .dk-tab-icon {
+  color: var(--accent);
+}
